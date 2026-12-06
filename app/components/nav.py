@@ -9,20 +9,11 @@ def render_editorial_nav(active_page: str, df_long: pd.DataFrame, on_hero: bool 
     csv_bytes = df_long.to_csv(index=False).encode("utf-8")
 
     with st.container(key="ed_topbar"):
-        col_logo, col_ov, col_an, col_geo, col_dl, col_lang, col_theme = st.columns(
-            [22, 13, 13, 15, 21, 8, 8],
+        col_ov, col_an, col_geo, col_dl, col_lang, col_theme = st.columns(
+            [20, 20, 22, 22, 8, 8],
             gap="small",
             vertical_alignment="center",
         )
-
-        with col_logo:
-            st.markdown(
-                '<div class="ed-brand">'
-                '<span class="ed-brand-mark">Jejak Digital.</span>'
-                '<span class="ed-brand-sub">BPS SUSENAS 2019-2024</span>'
-                "</div>",
-                unsafe_allow_html=True,
-            )
 
         with col_ov:
             if "overview" in pages_map:
