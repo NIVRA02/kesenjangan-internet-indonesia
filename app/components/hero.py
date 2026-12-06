@@ -61,10 +61,10 @@ def _build_indonesia_map_svg(geojson_dump: str, tema: str) -> str:
 @st.cache_data(show_spinner=False)
 def _build_mini_trend_svg(nas_records: list[dict], tema: str) -> str:
     df = pd.DataFrame(nas_records)
-    fg = "#F6F5F0"
-    muted = "#9D9B90"
-    accent = "#E87A3E" if tema == "Gelap" else "#C4561A"
-    grid_c = "rgba(246, 245, 240, 0.14)"
+    fg = "#F7F4EB"
+    muted = "#B5B1A4"
+    accent = "#FF5A36" if tema == "Gelap" else "#D9381E"
+    grid_c = "rgba(247, 244, 235, 0.16)"
 
     w, h = 400, 210
     pad_l, pad_r, pad_t, pad_b = 34, 50, 30, 26

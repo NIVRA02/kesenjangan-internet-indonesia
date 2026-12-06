@@ -108,6 +108,9 @@ def inject_theme_css(tema: str):
       --accent: {t["accent"]};
       --accent-text-ui: {t["accent_text_ui"]};
       --accent-text: {t["accent_text"]};
+      --nb-highlight: {t.get("nb_highlight", "#FFD84D")};
+      --nb-highlight-ink: #111111;
+      --nb-shadow: {t.get("nb_shadow", "#111111")};
       --grain-opacity: {grain_opacity};
       --grain-blend: {grain_blend};
       --primary-color: {t["accent"]};
@@ -117,7 +120,6 @@ def inject_theme_css(tema: str):
     }}
     """
     st.markdown(f"<style>\n{vars_block}\n{css_body}\n</style>", unsafe_allow_html=True)
-    st.markdown('<div class="grain-overlay" aria-hidden="true"></div>', unsafe_allow_html=True)
 
 
 def render_page_header(kicker: str, title: str, subtitle: str):
