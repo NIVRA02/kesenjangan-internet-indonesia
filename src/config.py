@@ -130,7 +130,46 @@ DESIGN_REASONS = {
     "kombinasi_marker_monokrom": "Scatter 6 wilayah pulau memadukan 6 bentuk marker berbeda dengan gradasi monokrom plus 1 aksen terakota pada Maluku-Papua agar tetap ramah buta warna.",
     "radius_terkendali": "Bentuk pil (9999px) dibatasi pada kapsul CTA utama; panel dan kontrol memakai sudut tajam 2px-4px sesuai bahasa editorial cetak.",
     "tekstur_grain": "Overlay noise feTurbulence tipis (7%, pointer-events: none) memberi tekstur kertas tanpa mengganggu keterbacaan angka.",
+    "gradien_perseptual_kontinu": "Skala kontinu 7-stop (Vermilion -> Amber -> Teal -> Biru Kobalt) menghilangkan patahan warna biner di sekitar rata-rata nasional.",
 }
+
+CONTINUOUS_SCALE_LIGHT = [
+    (0.00, "#B83308"),
+    (0.18, "#DF651A"),
+    (0.38, "#E3A02B"),
+    (0.55, "#4E9DA6"),
+    (0.72, "#1F78B4"),
+    (0.86, "#0B5394"),
+    (1.00, "#072F5F"),
+]
+
+CONTINUOUS_SCALE_DARK = [
+    (0.00, "#E04F26"),
+    (0.18, "#F27D31"),
+    (0.38, "#F0B443"),
+    (0.55, "#4AB3BE"),
+    (0.72, "#3B97D3"),
+    (0.86, "#56B4E9"),
+    (1.00, "#93C5FD"),
+]
+
+
+def sample_continuous_color(pct: float, tema: str = "Terang") -> str:
+    """Interpolasi linear warna pada skala perseptual kontinu 0-100%."""
+    stops = CONTINUOUS_SCALE_DARK if tema == "Gelap" else CONTINUOUS_SCALE_LIGHT
+    t = max(0.0, min(1.0, float(pct) / 100.0))
+    for idx in range(len(stops) - 1):
+        p0, c0 = stops[idx]
+        p1, c1 = stops[idx + 1]
+        if t <= p1:
+            ratio = (t - p0) / max(p1 - p0, 1e-9)
+            r0, g0, b0 = int(c0[1:3], 16), int(c0[3:5], 16), int(c0[5:7], 16)
+            r1, g1, b1 = int(c1[1:3], 16), int(c1[3:5], 16), int(c1[5:7], 16)
+            r = round(r0 + (r1 - r0) * ratio)
+            g = round(g0 + (g1 - g0) * ratio)
+            b = round(b0 + (b1 - b0) * ratio)
+            return f"#{r:02X}{g:02X}{b:02X}"
+    return stops[-1][1]
 
 THEMES = {
     "Terang": {
@@ -154,25 +193,23 @@ THEMES = {
         "series_main": "#005AB5",
         "series_comp": "#475569",
         "series_total": "#262624",
-        "muted_bar": "#F3D5C0",
+        "muted_bar": "#DCE6F2",
         "muted_bar_text": "#111111",
         "main_bar_text": "#FFFFFF",
         "neutral": "#475569",
         "no_data": "#D6D3CD",
         "accent_text": "#FFFFFF",
-        "map_scale": [
-            [0.0, "#EFF6FF"],
-            [0.25, "#BFDBFE"],
-            [0.5, "#60A5FA"],
-            [0.75, "#1D4ED8"],
-            [1.0, "#1E3A8A"],
-        ],
+        "map_scale": [[p, c] for p, c in CONTINUOUS_SCALE_LIGHT],
         "map_scale_diverging": [
-            [0.0, "#B34700"],
-            [0.25, "#FDBA74"],
+            [0.0, "#9E2A0B"],
+            [0.2, "#D55E00"],
+            [0.35, "#F49D52"],
+            [0.45, "#FBE5CE"],
             [0.5, "#F8FAFC"],
-            [0.75, "#93C5FD"],
-            [1.0, "#005AB5"],
+            [0.55, "#DCEBFA"],
+            [0.65, "#6BAED6"],
+            [0.8, "#005AB5"],
+            [1.0, "#08306B"],
         ],
         "region_styles": {
             "Sumatera": {"color": "#00796B", "symbol": "circle"},
@@ -212,25 +249,23 @@ THEMES = {
         "series_main": "#56B4E9",
         "series_comp": "#CBD5E1",
         "series_total": "#DCD8CC",
-        "muted_bar": "#4A2C20",
+        "muted_bar": "#263445",
         "muted_bar_text": "#F7F4EB",
         "main_bar_text": "#141413",
         "neutral": "#CBD5E1",
         "no_data": "#2C2C29",
         "accent_text": "#141413",
-        "map_scale": [
-            [0.0, "#172554"],
-            [0.25, "#1E3A8A"],
-            [0.5, "#2563EB"],
-            [0.75, "#60A5FA"],
-            [1.0, "#DBEAFE"],
-        ],
+        "map_scale": [[p, c] for p, c in CONTINUOUS_SCALE_DARK],
         "map_scale_diverging": [
             [0.0, "#FF6B35"],
-            [0.25, "#9A3412"],
+            [0.2, "#C2410C"],
+            [0.35, "#7C2D12"],
+            [0.45, "#3A2820"],
             [0.5, "#262624"],
-            [0.75, "#1D4ED8"],
-            [1.0, "#56B4E9"],
+            [0.55, "#1E2D3D"],
+            [0.65, "#1E40AF"],
+            [0.8, "#3B82F6"],
+            [1.0, "#93C5FD"],
         ],
         "region_styles": {
             "Sumatera": {"color": "#2DD4BF", "symbol": "circle"},

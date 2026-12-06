@@ -16,6 +16,7 @@ from src.config import (
     SUMBER_DATA,
     TANGGAL_AKSES,
     WILAYAH_ORDER,
+    sample_continuous_color,
 )
 
 ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
@@ -217,6 +218,7 @@ def render_insight_strip(title: str, items: list[dict]):
 
 
 def render_kpi_strip(items: list[dict]):
+    tema = st.session_state.get("tema", "Terang")
     cards = []
     for idx, item in enumerate(items):
         is_accent = bool(item.get("accent", False))
@@ -232,8 +234,11 @@ def render_kpi_strip(items: list[dict]):
         bar_html = ""
         if pct is not None and pd.notna(pct):
             clamped = max(0.0, min(100.0, float(pct)))
-            fill_cls = "ed-kpi-bar-fill ed-kpi-bar-fill--accent" if is_accent else "ed-kpi-bar-fill"
-            bar_html = f'<div class="ed-kpi-bar-track" aria-hidden="true"><div class="{fill_cls}" style="width: {clamped:.1f}%;"></div></div>'
+            bar_clr = sample_continuous_color(clamped, tema)
+            bar_html = (
+                f'<div class="ed-kpi-bar-track" aria-hidden="true">'
+                f'<div class="ed-kpi-bar-fill" style="width: {clamped:.1f}%; background-color: {bar_clr};"></div></div>'
+            )
         cards.append(
             f'<div class="{cls}">'
             f'<div class="ed-kpi-label">( {lbl} )</div>'
@@ -246,6 +251,7 @@ def render_kpi_strip(items: list[dict]):
 
 
 def render_regional_pulse(df_reg: pd.DataFrame, tahun: int, tipe: str, nas_val: float):
+    tema = st.session_state.get("tema", "Terang")
     sub = df_reg[(df_reg["tahun"] == tahun) & (df_reg["tipe_daerah"] == tipe) & df_reg["persen_internet"].notna()]
     cards = []
     for reg in WILAYAH_ORDER:
@@ -254,27 +260,26 @@ def render_regional_pulse(df_reg: pd.DataFrame, tahun: int, tipe: str, nas_val: 
             val_txt = "N/A"
             sub_txt = "Tidak terpilih"
             pct = 0.0
-            is_low = False
+            bar_clr = "var(--gray-hi)"
         else:
             mean_val = float(reg_df["persen_internet"].mean())
             n_prov = len(reg_df)
             val_txt = f"{mean_val:.1f}%"
             sub_txt = f"{n_prov} prov"
             pct = max(0.0, min(100.0, mean_val))
-            is_low = pd.notna(nas_val) and mean_val < nas_val
-        card_cls = "ed-region-card ed-region-card--low" if is_low else "ed-region-card"
-        fill_cls = "ed-kpi-bar-fill ed-kpi-bar-fill--accent" if is_low else "ed-kpi-bar-fill"
+            bar_clr = sample_continuous_color(pct, tema)
         cards.append(
-            f'<div class="{card_cls}">'
+            f'<div class="ed-region-card" style="border-top: 4px solid {bar_clr};">'
             f'<div class="ed-region-name">{html.escape(reg)}</div>'
             f'<div class="ed-region-val">{val_txt}</div>'
             f'<div class="ed-region-sub">{sub_txt}</div>'
-            f'<div class="ed-kpi-bar-track" aria-hidden="true"><div class="{fill_cls}" style="width: {pct:.1f}%;"></div></div>'
+            f'<div class="ed-kpi-bar-track" aria-hidden="true">'
+            f'<div class="ed-kpi-bar-fill" style="width: {pct:.1f}%; background-color: {bar_clr};"></div></div>'
             f"</div>"
         )
     st.markdown(
         f'<div class="ed-mini-head">Rata-rata akses internet per wilayah pulau, {tahun} ({html.escape(tipe)}). '
-        f'Garis terakota menandai wilayah di bawah rata-rata nasional.</div>'
+        f'Warna bar mengikuti gradasi perseptual kontinu 0-100%.</div>'
         f'<section class="ed-region-grid" aria-label="Rata-rata akses internet per wilayah pulau">{"".join(cards)}</section>',
         unsafe_allow_html=True,
     )
@@ -283,23 +288,25 @@ def render_regional_pulse(df_reg: pd.DataFrame, tahun: int, tipe: str, nas_val: 
 def render_top_bottom_board(rank_df: pd.DataFrame, nas_val: float):
     if rank_df.empty:
         return
+    tema = st.session_state.get("tema", "Terang")
     top_rows = rank_df.head(5)
     bot_rows = rank_df.tail(5).iloc[::-1]
 
-    def _rows_html(df_slice: pd.DataFrame, is_accent: bool) -> str:
+    def _rows_html(df_slice: pd.DataFrame) -> str:
         out = []
-        fill_cls = "ed-board-bar-fill ed-board-bar-fill--accent" if is_accent else "ed-board-bar-fill"
         for _, r in df_slice.iterrows():
             rk = int(r["peringkat"])
             prov = html.escape(str(r["provinsi"]))
             val = float(r["persen_internet"])
             pct = max(0.0, min(100.0, val))
+            bar_clr = sample_continuous_color(pct, tema)
             out.append(
                 f'<div class="ed-board-row">'
                 f'<div class="ed-board-meta"><span class="ed-board-rank">#{rk}</span>'
                 f'<span class="ed-board-prov">{prov}</span>'
                 f'<span class="ed-board-val">{val:.2f}%</span></div>'
-                f'<div class="ed-board-bar-track" aria-hidden="true"><div class="{fill_cls}" style="width: {pct:.1f}%;"></div></div>'
+                f'<div class="ed-board-bar-track" aria-hidden="true">'
+                f'<div class="ed-board-bar-fill" style="width: {pct:.1f}%; background-color: {bar_clr};"></div></div>'
                 f"</div>"
             )
         return "".join(out)
@@ -308,11 +315,11 @@ def render_top_bottom_board(rank_df: pd.DataFrame, nas_val: float):
         f'<section class="ed-board-grid" aria-label="Peringkat 5 provinsi tertinggi dan terendah">'
         f'<div class="ed-board-card">'
         f'<div class="ed-board-head">TOP 5 PROVINSI TERTINGGI</div>'
-        f'{_rows_html(top_rows, is_accent=False)}'
+        f'{_rows_html(top_rows)}'
         f"</div>"
         f'<div class="ed-board-card ed-board-card--accent">'
         f'<div class="ed-board-head">5 PROVINSI TERENDAH (PRIORITAS)</div>'
-        f'{_rows_html(bot_rows, is_accent=True)}'
+        f'{_rows_html(bot_rows)}'
         f"</div>"
         f"</section>",
         unsafe_allow_html=True,

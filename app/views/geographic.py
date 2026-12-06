@@ -20,6 +20,7 @@ from src.config import (
     PAPUA_INDUK,
     PROVINCE_ORDER,
     TANGGAL_AKSES,
+    sample_continuous_color,
 )
 
 
@@ -174,12 +175,12 @@ def render():
             if pd.notna(val_prov) and pd.notna(val_nas):
                 p_pct = max(0.0, min(100.0, float(val_prov)))
                 n_pct = max(0.0, min(100.0, float(val_nas)))
-                fill_cls = "ed-bullet-fill" if above_nat else "ed-bullet-fill ed-bullet-fill--accent"
+                bar_clr = sample_continuous_color(p_pct, tema)
                 bullet_html = (
                     f'<div class="ed-bullet-wrap">'
                     f'<div class="detail-stat-label">POSISI TERHADAP RATA-RATA NASIONAL ({n_pct:.2f}%)</div>'
                     f'<div class="ed-bullet-track" aria-hidden="true">'
-                    f'<div class="{fill_cls}" style="width: {p_pct:.1f}%;"></div>'
+                    f'<div class="ed-bullet-fill" style="width: {p_pct:.1f}%; background-color: {bar_clr};"></div>'
                     f'<div class="ed-bullet-marker" style="left: {n_pct:.1f}%;" title="Nasional {n_pct:.2f}%"></div>'
                     f'</div>'
                     f'<div class="ed-bullet-legend"><span>0%</span><span>Nasional: {n_pct:.2f}%</span><span>100%</span></div>'

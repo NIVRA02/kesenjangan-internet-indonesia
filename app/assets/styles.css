@@ -543,11 +543,11 @@ h2.ed-section-title {
 }
 
 .ed-kpi-card--primary {
-  border-top: 5px solid var(--pos-color);
+  border-top: 3px solid var(--border);
 }
 
 .ed-kpi-card--accent {
-  border-top: 5px solid var(--accent);
+  border-top: 3px solid var(--border);
 }
 
 .ed-kpi-label {
@@ -579,7 +579,7 @@ h2.ed-section-title {
 }
 
 .ed-kpi-card--accent .ed-kpi-value {
-  color: var(--accent-text-ui);
+  color: var(--ink);
 }
 
 .ed-kpi-sub {
@@ -667,7 +667,7 @@ h2.ed-section-title {
 }
 
 .ed-region-card--low .ed-region-val {
-  color: var(--accent-text-ui);
+  color: var(--ink);
 }
 
 .ed-region-sub {
@@ -689,14 +689,14 @@ h2.ed-section-title {
 .ed-board-card {
   background-color: var(--surface);
   border: var(--nb-border);
-  border-top: 5px solid var(--pos-color);
+  border-top: 3px solid var(--border);
   border-radius: var(--radius-card);
   padding: 1rem 1.15rem;
   box-shadow: var(--nb-shadow-card);
 }
 
 .ed-board-card--accent {
-  border-top-color: var(--accent);
+  border-top-color: var(--border);
 }
 
 .ed-board-head {
@@ -747,7 +747,7 @@ h2.ed-section-title {
 }
 
 .ed-board-card--accent .ed-board-val {
-  color: var(--accent-text-ui);
+  color: var(--ink);
 }
 
 .ed-board-bar-track {

@@ -21,6 +21,7 @@ from src.config import (
     TAHUN_LIST,
     TANGGAL_AKSES,
     WILAYAH_ORDER,
+    sample_continuous_color,
 )
 
 FONT_FAMILY = "'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif"
@@ -391,18 +392,16 @@ def chart_v2_ranking_provinsi(
         for p, flag in zip(sub["provinsi"], sub["flag_anomali_internet"])
     ]
     has_hl = bool(sorotan and sorotan != "Tidak ada" and sorotan in sub["provinsi"].values)
-    colors = [
-        t["accent"] if (has_hl and p == sorotan) else (t["pos_color"] if s == "Di atas rata-rata" else t["muted_bar"])
-        for p, s in zip(sub["provinsi"], sub["status_vs_nasional"])
-    ]
+    colors = [sample_continuous_color(float(v), tema) for v in sub["persen_internet"]]
+    base_outline = "rgba(17,17,17,0.32)" if tema == "Terang" else "rgba(247,244,235,0.28)"
     if has_hl:
-        opacities = [1.0 if p == sorotan else 0.45 for p in sub["provinsi"]]
-        line_widths = [2.2 if p == sorotan else 0.0 for p in sub["provinsi"]]
-        line_colors = [t["ink"] if p == sorotan else "rgba(0,0,0,0)" for p in sub["provinsi"]]
+        opacities = [1.0 if p == sorotan else 0.42 for p in sub["provinsi"]]
+        line_widths = [2.4 if p == sorotan else 0.6 for p in sub["provinsi"]]
+        line_colors = [t["ink"] if p == sorotan else base_outline for p in sub["provinsi"]]
     else:
-        opacities = [0.94] * len(sub)
-        line_widths = [0.0] * len(sub)
-        line_colors = ["rgba(0,0,0,0)"] * len(sub)
+        opacities = [0.95] * len(sub)
+        line_widths = [0.7] * len(sub)
+        line_colors = [base_outline] * len(sub)
 
     fig.add_trace(
         go.Bar(
@@ -437,21 +436,9 @@ def chart_v2_ranking_provinsi(
         )
     )
 
-    # Trace legenda semu agar kontras biru vs vermilion-pasir terbaca jelas.
-    for lbl, clr in [("Di atas rata-rata nasional", t["pos_color"]), ("Di bawah rata-rata nasional", t["muted_bar"])]:
-        fig.add_trace(
-            go.Bar(
-                x=[None],
-                y=[None],
-                orientation="h",
-                name=lbl,
-                marker=dict(color=clr),
-            )
-        )
-
     footer = f"{SUMBER_RINGKAS} * {CATATAN_KEPRIAU_2022}" if has_anom else SUMBER_RINGKAS
-    height = max(515, len(sub) * 23 + 240)
-    top_m = 182
+    height = max(515, len(sub) * 23 + 200)
+    top_m = 132
     bot_m = 82
     plot_h = max(120, height - top_m - bot_m)
 
@@ -479,10 +466,10 @@ def chart_v2_ranking_provinsi(
         fig,
         t,
         title=f"Peringkat Provinsi {tahun} ({tipe})",
-        subtitle=f"{len(sub)} provinsi bernilai; sumbu X mulai dari 0%",
+        subtitle=f"{len(sub)} provinsi · gradasi kontinu 0-100% · garis putus = rata-rata nasional",
         height=height,
         footer=footer,
-        legend_pos="top",
+        legend_pos="none",
         top_margin=top_m,
         bottom_margin=bot_m,
         left_margin=12,
@@ -809,9 +796,12 @@ def chart_v8_distribusi(
         if grp.empty:
             continue
         is_act = int(thn) == int(tahun_aktif)
-        clr = t["accent"] if is_act else t["pos_color"]
+        med_val = float(grp["persen_internet"].median())
+        clr = sample_continuous_color(med_val, tema)
+        r_c, g_c, b_c = int(clr[1:3], 16), int(clr[3:5], 16), int(clr[5:7], 16)
+        fill_rgba = f"rgba({r_c},{g_c},{b_c},{0.26 if is_act else 0.12})"
         med_x.append(str(thn))
-        med_y.append(float(grp["persen_internet"].median()))
+        med_y.append(med_val)
         fig.add_trace(
             go.Box(
                 x=[str(thn)] * len(grp),
@@ -820,13 +810,9 @@ def chart_v8_distribusi(
                 boxpoints="all",
                 jitter=0.28,
                 pointpos=-1.55,
-                marker=dict(color=clr, size=6 if is_act else 4.8, opacity=0.92 if is_act else 0.58),
-                line=dict(color=clr, width=2.2 if is_act else 1.4),
-                fillcolor="rgba(213, 94, 0, 0.16)" if (is_act and tema == "Terang") else (
-                    "rgba(255, 107, 53, 0.20)" if is_act else (
-                        "rgba(0, 90, 181, 0.10)" if tema == "Terang" else "rgba(86, 180, 233, 0.12)"
-                    )
-                ),
+                marker=dict(color=clr, size=6 if is_act else 4.8, opacity=0.95 if is_act else 0.65),
+                line=dict(color=clr, width=2.5 if is_act else 1.4),
+                fillcolor=fill_rgba,
                 text=grp["provinsi"],
                 hovertemplate="<b>%{text}</b> (Tahun %{x})<br>Akses internet: %{y:.2f}%<extra></extra>",
                 showlegend=False,
@@ -951,7 +937,7 @@ def chart_v3_choropleth(
             zmin_v, zmax_v, zmid_v = 0.0, 100.0, None
             cscale = t["map_scale"]
             cb_title = "AKSES INTERNET (%)"
-            sub_txt = f"{tipe} · skala sekuensial biru 0-100%; abu = kosong / terfilter"
+            sub_txt = f"{tipe} · gradasi perseptual kontinu 0-100%; abu = kosong / terfilter"
 
         chor_kw = dict(
             geojson=gj_cw,
