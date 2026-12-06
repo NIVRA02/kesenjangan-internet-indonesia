@@ -62,13 +62,14 @@ def _build_indonesia_map_svg(geojson_dump: str, tema: str) -> str:
 def _build_mini_trend_svg(nas_records: list[dict], tema: str) -> str:
     df = pd.DataFrame(nas_records)
     fg = "#F7F4EB"
-    muted = "#B5B1A4"
-    accent = "#FF5A36" if tema == "Gelap" else "#D9381E"
+    urban_c = "#60A5FA"
+    muted = "#CBD5E1"
+    accent = "#FF6B35" if tema == "Gelap" else "#FF7442"
     grid_c = "rgba(247, 244, 235, 0.16)"
 
     w, h = 400, 210
-    pad_l, pad_r, pad_t, pad_b = 34, 50, 30, 26
-    y_min, y_max = 30.0, 90.0
+    pad_l, pad_r, pad_t, pad_b = 36, 50, 30, 26
+    y_min, y_max = 0.0, 100.0
 
     def _xy(yr: int, val: float) -> tuple[float, float]:
         x = pad_l + ((yr - 2019) / 5.0) * (w - pad_l - pad_r)
@@ -76,18 +77,27 @@ def _build_mini_trend_svg(nas_records: list[dict], tema: str) -> str:
         return x, y
 
     grid_lines = []
-    for yv in (40, 60, 80):
+    for yv in (0, 50, 100):
         _, gy = _xy(2019, float(yv))
         grid_lines.append(
             f'<line x1="{pad_l}" y1="{gy:.1f}" x2="{w - pad_r}" y2="{gy:.1f}" '
             f'stroke="{grid_c}" stroke-dasharray="3 3"/>'
         )
         grid_lines.append(
-            f'<text x="{pad_l - 6}" y="{gy + 4:.1f}" fill="{muted}" font-size="11" text-anchor="end">{yv}%</text>'
+            f'<text x="{pad_l - 6}" y="{gy + 4:.1f}" fill="{muted}" font-size="10.5" text-anchor="end">{yv}%</text>'
         )
 
+    sub_u = df[df["tipe_daerah"] == "Perkotaan"].sort_values("tahun")
+    sub_r = df[df["tipe_daerah"] == "Perdesaan"].sort_values("tahun")
+    gap_poly = ""
+    if not sub_u.empty and not sub_r.empty:
+        pts_u = [_xy(int(r["tahun"]), float(r["persen_internet"])) for _, r in sub_u.iterrows()]
+        pts_r = [_xy(int(r["tahun"]), float(r["persen_internet"])) for _, r in sub_r.iterrows()]
+        poly_pts = " ".join(f"{px:.1f},{py:.1f}" for px, py in pts_u + list(reversed(pts_r)))
+        gap_poly = f'<polygon points="{poly_pts}" fill="rgba(255, 107, 53, 0.16)" />'
+
     series_cfg = [
-        ("Perkotaan", fg, "2.6", "", True),
+        ("Perkotaan", urban_c, "2.6", "", True),
         ("Perkotaan+Perdesaan", muted, "1.8", "4 3", False),
         ("Perdesaan", accent, "2.6", "", True),
     ]
@@ -117,8 +127,9 @@ def _build_mini_trend_svg(nas_records: list[dict], tema: str) -> str:
 
     return (
         f'<svg class="ed-inset-svg" viewBox="0 0 {w} {h}" role="img" '
-        f'aria-label="Grafik tren akses internet nasional 2019 sampai 2024, sumbu Y 30 sampai 90 persen">'
+        f'aria-label="Grafik tren akses internet nasional 2019 sampai 2024, sumbu Y penuh 0 sampai 100 persen">'
         f'{"".join(grid_lines)}'
+        f'{gap_poly}'
         f'{"".join(lines_svg)}'
         f'<text x="{pad_l}" y="16" fill="{fg}" font-size="12" font-weight="700" letter-spacing="0.04em">AKSES INTERNET NASIONAL, 2019-2024</text>'
         f'<text x="{pad_l}" y="{h - 6}" fill="{muted}" font-size="11">2019</text>'

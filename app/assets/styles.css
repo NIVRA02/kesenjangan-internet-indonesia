@@ -393,9 +393,9 @@ select:focus-visible,
   border-radius: 0;
 }
 
-.ed-leg-dot--urban { background-color: #F7F4EB; }
-.ed-leg-dot--nat { background-color: #B5B1A4; }
-.ed-leg-dot--rural { background-color: var(--accent); }
+.ed-leg-dot--urban { background-color: #60A5FA; }
+.ed-leg-dot--nat { background-color: #CBD5E1; }
+.ed-leg-dot--rural { background-color: #FF6B35; }
 
 .st-key-hero_cta_slot {
   margin-top: 0.9rem;
@@ -543,7 +543,7 @@ h2.ed-section-title {
 }
 
 .ed-kpi-card--primary {
-  border-top: 5px solid var(--ink);
+  border-top: 5px solid var(--pos-color);
 }
 
 .ed-kpi-card--accent {
@@ -604,7 +604,7 @@ h2.ed-section-title {
 
 .ed-kpi-bar-fill {
   height: 100%;
-  background-color: var(--ink);
+  background-color: var(--pos-color);
   transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -689,7 +689,7 @@ h2.ed-section-title {
 .ed-board-card {
   background-color: var(--surface);
   border: var(--nb-border);
-  border-top: 5px solid var(--ink);
+  border-top: 5px solid var(--pos-color);
   border-radius: var(--radius-card);
   padding: 1rem 1.15rem;
   box-shadow: var(--nb-shadow-card);
@@ -760,7 +760,7 @@ h2.ed-section-title {
 
 .ed-board-bar-fill {
   height: 100%;
-  background-color: var(--ink);
+  background-color: var(--pos-color);
 }
 
 .ed-board-bar-fill--accent {
@@ -902,7 +902,7 @@ h2.ed-section-title {
 
 .ed-bullet-fill {
   height: 100%;
-  background-color: var(--ink);
+  background-color: var(--pos-color);
   transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 

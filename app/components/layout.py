@@ -105,6 +105,8 @@ def inject_theme_css(tema: str):
       --text-muted: {t["text_muted"]};
       --photo-top: {t["photo_top"]};
       --hero-left-top: {hero_left_top};
+      --pos-color: {t["pos_color"]};
+      --pos-text-ui: {t["pos_text_ui"]};
       --accent: {t["accent"]};
       --accent-text-ui: {t["accent_text_ui"]};
       --accent-text: {t["accent_text"]};
@@ -346,7 +348,12 @@ def render_footer_expanders():
                 "- **Periode Kemiskinan (P0):** Seluruh tahun memakai Semester 1 (Maret) karena data September 2023 kosong di sumber BPS.\n"
                 "- **Anomali KEP. RIAU 2022:** Nilai Perdesaan (94,95%) dan Total (82,40%) dipertahankan apa adanya dari sumber BPS dan diberi tanda bintang.\n"
                 "- **DKI Jakarta:** Tidak memiliki wilayah perdesaan sehingga kolom Perdesaan dan gap kota-desa bernilai kosong.\n"
-                "- **Interpretasi:** Korelasi tidak membuktikan sebab akibat; proporsi jumlah provinsi tidak sama dengan proporsi jumlah penduduk; luas wilayah di peta tidak sebanding dengan jumlah penduduk."
+                "- **Interpretasi:** Korelasi tidak membuktikan sebab akibat; proporsi jumlah provinsi tidak sama dengan proporsi jumlah penduduk; luas wilayah di peta tidak sebanding dengan jumlah penduduk.\n"
+                "- **Prinsip Visualisasi Data & Encoding Warna:**\n"
+                "  - *Okabe-Ito Colorblind-Safe*: Biru Kobalt menandai Perkotaan / capaian di atas rata-rata nasional; Vermilion menandai Perdesaan / capaian di bawah rata-rata nasional (prioritas); Kuning hanya digunakan pada elemen antarmuka aktif.\n"
+                "  - *Double Encoding Wilayah*: Scatter plot (V5 & V6) memadukan 6 warna kategorikal ramah buta warna dengan 6 bentuk marker berbeda.\n"
+                "  - *Baseline Jujur 0%*: Seluruh grafik batang dan tren persentase dimulai dari sumbu 0% untuk menghindari distorsi magnitudo.\n"
+                "  - *Skala Peta Perseptual*: Choropleth mendukung skala Sekuensial (0-100%) dan Divergen (selisih terhadap rata-rata nasional dengan titik tengah netral)."
             )
 
     st.markdown(

@@ -91,6 +91,13 @@ def render():
             )
 
         with col_map.container(key="panel_v3"):
+            scale_mode = st.radio(
+                "SKALA WARNA PETA",
+                options=["Sekuensial (0-100%)", "Divergen vs Nasional (±poin)"],
+                key="map_scale_mode",
+                horizontal=True,
+                help="Sekuensial menampilkan capaian absolut 0-100%; Divergen menonjolkan selisih di atas (Biru) atau di bawah (Vermilion) rata-rata nasional.",
+            )
             fig_v3 = chart_v3_choropleth(
                 df_full=df_long,
                 geojson=geojson,
@@ -101,6 +108,7 @@ def render():
                 sorotan=sorotan,
                 tema=tema,
                 show_footer=False,
+                scale_mode=scale_mode,
             )
             event = st.plotly_chart(
                 fig_v3,

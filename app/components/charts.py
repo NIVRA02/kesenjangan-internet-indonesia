@@ -206,43 +206,67 @@ def chart_v1_tren_nasional(
     fig = go.Figure()
 
     styles = {
-        "Perkotaan": {"color": t["series_main"], "width": 2.9, "dash": "solid", "txt_c": t["ink"]},
-        "Perdesaan": {"color": t["accent"], "width": 2.9, "dash": "solid", "txt_c": t["accent_text_ui"]},
-        "Perkotaan+Perdesaan": {"color": t["series_comp"], "width": 2.3, "dash": "dot", "txt_c": t["text_muted"]},
+        "Perkotaan": {"color": t["pos_color"], "width": 3.0, "dash": "solid", "txt_c": t["pos_text_ui"], "fill": None},
+        "Perdesaan": {
+            "color": t["accent"],
+            "width": 3.0,
+            "dash": "solid",
+            "txt_c": t["accent_text_ui"],
+            "fill": "tonexty",
+            "fillcolor": "rgba(213, 94, 0, 0.10)" if tema == "Terang" else "rgba(255, 107, 53, 0.14)",
+        },
+        "Perkotaan+Perdesaan": {"color": t["series_comp"], "width": 2.2, "dash": "dot", "txt_c": t["text_muted"], "fill": None},
     }
 
-    for tipe, st in styles.items():
+    for tipe, st_cfg in styles.items():
         sub = df[df["tipe_daerah"] == tipe]
-        labels = [
-            f"{v:.2f}%" if y in (TAHUN_LIST[0], TAHUN_LIST[-1]) else ""
-            for y, v in zip(sub["tahun"], sub["persen_internet"])
-        ]
-        pos = "top center" if tipe != "Perdesaan" else "bottom center"
-        fig.add_trace(
-            go.Scatter(
-                x=sub["tahun"],
-                y=sub["persen_internet"],
-                mode="lines+markers+text",
-                name=tipe,
-                text=labels,
-                textposition=pos,
-                textfont=dict(size=10.5, color=st["txt_c"]),
-                line=dict(color=st["color"], width=st["width"], dash=st["dash"]),
-                marker=dict(size=7, color=st["color"]),
-                hovertemplate=(
-                    f"<b>{tipe}</b><br>"
-                    "Tahun: %{x}<br>"
-                    "Akses internet: %{y:.2f}%<extra></extra>"
-                ),
-            )
+        trace_kw = dict(
+            x=sub["tahun"],
+            y=sub["persen_internet"],
+            mode="lines+markers",
+            name=tipe,
+            line=dict(color=st_cfg["color"], width=st_cfg["width"], dash=st_cfg["dash"]),
+            marker=dict(size=7, color=st_cfg["color"], line=dict(color=t["surface"], width=1)),
+            hovertemplate=(
+                f"<b>{tipe}</b><br>"
+                "Tahun: %{x}<br>"
+                "Akses internet: %{y:.2f}%<extra></extra>"
+            ),
         )
+        if st_cfg.get("fill"):
+            trace_kw["fill"] = st_cfg["fill"]
+            trace_kw["fillcolor"] = st_cfg["fillcolor"]
+        fig.add_trace(go.Scatter(**trace_kw))
+
+        if not sub.empty:
+            y_first = float(sub.iloc[0]["persen_internet"])
+            y_last = float(sub.iloc[-1]["persen_internet"])
+            fig.add_annotation(
+                x=2018.88,
+                y=y_first,
+                text=f"{y_first:.1f}%",
+                showarrow=False,
+                xanchor="right",
+                yanchor="middle",
+                font=dict(size=10, color=st_cfg["txt_c"], family=FONT_FAMILY),
+            )
+            fig.add_annotation(
+                x=2024.12,
+                y=y_last,
+                text=f"<b>{y_last:.1f}%</b>",
+                showarrow=False,
+                xanchor="left",
+                yanchor="middle",
+                font=dict(size=10.5, color=st_cfg["txt_c"], family=FONT_FAMILY),
+            )
 
     ann_pos = "top left" if int(tahun_aktif) >= 2023 else ("top right" if int(tahun_aktif) <= 2020 else "top")
     fig.add_vline(
         x=tahun_aktif,
-        line_width=1.2,
+        line_width=1.4,
         line_dash="dash",
         line_color=t["border"],
+        layer="below",
         annotation_text=f"Terpilih: {tahun_aktif}",
         annotation_position=ann_pos,
         annotation_font=dict(size=10.5, color=t["text_muted"]),
@@ -252,15 +276,17 @@ def chart_v1_tren_nasional(
         fig,
         t,
         title="Tren Akses Internet Nasional (2019-2024)",
-        subtitle="Agregat INDONESIA (Susenas), sumbu Y mulai dari 0%",
+        subtitle="Agregat INDONESIA (Susenas) · area arsir = jarak kota-desa · sumbu Y dari 0%",
         height=495,
         legend_pos="bottom",
         top_margin=108,
         bottom_margin=152,
+        left_margin=58,
+        right_margin=34,
         show_footer=show_footer,
     )
     _style_axes(fig, t, x_title="Tahun", y_title="Akses internet (persen)")
-    fig.update_xaxes(dtick=1, range=[2018.55, 2024.45])
+    fig.update_xaxes(dtick=1, range=[2018.2, 2024.85])
     fig.update_yaxes(range=[0, 100])
     return fig
 
@@ -277,20 +303,25 @@ def chart_v7_komposisi_status(
     fig = go.Figure()
 
     bar_styles = {
-        "Di atas rata-rata": {"fill": t["ink"], "txt": t["main_bar_text"]},
+        "Di atas rata-rata": {"fill": t["pos_color"], "txt": t["main_bar_text"]},
         "Di bawah rata-rata": {"fill": t["muted_bar"], "txt": t["muted_bar_text"]},
     }
 
     for status in ["Di atas rata-rata", "Di bawah rata-rata"]:
         sub = comp[comp["status_vs_nasional"] == status]
         opacities = [1.0 if int(y) == int(tahun_aktif) else 0.72 for y in sub["tahun"]]
+        line_w = [1.8 if int(y) == int(tahun_aktif) else 0.6 for y in sub["tahun"]]
         st_bar = bar_styles[status]
         fig.add_trace(
             go.Bar(
                 x=sub["tahun"],
                 y=sub["persen_provinsi"],
                 name=status,
-                marker=dict(color=st_bar["fill"], opacity=opacities),
+                marker=dict(
+                    color=st_bar["fill"],
+                    opacity=opacities,
+                    line=dict(color=t["ink"], width=line_w),
+                ),
                 text=[f"{p:.0f}%" if p >= 12 else "" for p in sub["persen_provinsi"]],
                 textposition="inside",
                 textfont=dict(color=st_bar["txt"], size=11),
@@ -316,6 +347,13 @@ def chart_v7_komposisi_status(
             font=dict(size=10.5, color=t["text_muted"]),
         )
 
+    fig.add_hline(
+        y=50,
+        line_width=1.2,
+        line_dash="dot",
+        line_color=t["border"],
+        layer="below",
+    )
     _base_layout(
         fig,
         t,
@@ -354,7 +392,7 @@ def chart_v2_ranking_provinsi(
     ]
     has_hl = bool(sorotan and sorotan != "Tidak ada" and sorotan in sub["provinsi"].values)
     colors = [
-        t["accent"] if (has_hl and p == sorotan) else (t["ink"] if s == "Di atas rata-rata" else t["muted_bar"])
+        t["accent"] if (has_hl and p == sorotan) else (t["pos_color"] if s == "Di atas rata-rata" else t["muted_bar"])
         for p, s in zip(sub["provinsi"], sub["status_vs_nasional"])
     ]
     if has_hl:
@@ -399,8 +437,8 @@ def chart_v2_ranking_provinsi(
         )
     )
 
-    # Trace legenda semu agar monokrom atas dan bawah rata-rata terbaca jelas.
-    for lbl, clr in [("Di atas rata-rata nasional", t["ink"]), ("Di bawah rata-rata nasional", t["muted_bar"])]:
+    # Trace legenda semu agar kontras biru vs vermilion-pasir terbaca jelas.
+    for lbl, clr in [("Di atas rata-rata nasional", t["pos_color"]), ("Di bawah rata-rata nasional", t["muted_bar"])]:
         fig.add_trace(
             go.Bar(
                 x=[None],
@@ -423,6 +461,7 @@ def chart_v2_ranking_provinsi(
             line_width=1.8,
             line_dash="dash",
             line_color=t["neutral"],
+            layer="below",
         )
         fig.add_annotation(
             x=float(nasional_val),
@@ -496,7 +535,7 @@ def chart_v4_dumbbell_kota_desa(
         )
 
     for col_name, lbl, clr in [
-        ("perkotaan", "Perkotaan", t["ink"]),
+        ("perkotaan", "Perkotaan", t["pos_color"]),
         ("perdesaan", "Perdesaan", t["accent"]),
     ]:
         symbols = ["diamond" if fl else "circle" for fl in sub["flag_anomali_internet"]]
@@ -519,8 +558,8 @@ def chart_v4_dumbbell_kota_desa(
                     symbol=symbols,
                     opacity=opacities,
                     line=dict(
-                        color=[t["accent"] if (active_hl and p == sorotan) else clr for p in sub["provinsi"]],
-                        width=[2 if (active_hl and p == sorotan) else 0.5 for p in sub["provinsi"]],
+                        color=[t["ink"] if (active_hl and p == sorotan) else t["surface"] for p in sub["provinsi"]],
+                        width=[2 if (active_hl and p == sorotan) else 0.8 for p in sub["provinsi"]],
                     ),
                 ),
                 customdata=np.stack(
@@ -535,6 +574,18 @@ def chart_v4_dumbbell_kota_desa(
                     "Kesenjangan (Kota - Desa): %{customdata[2]:+.2f} poin<extra></extra>"
                 ),
             )
+        )
+
+    for idx, row in sub.head(5).iterrows():
+        x_right = max(float(row["perkotaan"]), float(row["perdesaan"]))
+        fig.add_annotation(
+            x=min(104.5, x_right + 2.2),
+            y=y_labels[idx],
+            text=f"{row['gap_kota_desa']:+.1f}",
+            showarrow=False,
+            xanchor="left",
+            yanchor="middle",
+            font=dict(size=9.5, color=t["accent_text_ui"], family=FONT_FAMILY),
         )
 
     footer = f"{SUMBER_RINGKAS} * {CATATAN_KEPRIAU_2022}" if has_anom else SUMBER_RINGKAS
@@ -626,6 +677,30 @@ def _scatter_common(
                     "Akses internet: %{y:.2f}%<extra></extra>"
                 ),
             )
+        )
+
+    if not sub.empty:
+        mean_x = float(sub[x_col].mean())
+        mean_y = float(sub["persen_internet"].mean())
+        fig.add_vline(
+            x=mean_x,
+            line_width=1.1,
+            line_dash="dot",
+            line_color=t["border"],
+            layer="below",
+            annotation_text=f"Rata-rata X: {mean_x:.1f}",
+            annotation_position="top left",
+            annotation_font=dict(size=9.5, color=t["text_muted"]),
+        )
+        fig.add_hline(
+            y=mean_y,
+            line_width=1.1,
+            line_dash="dot",
+            line_color=t["border"],
+            layer="below",
+            annotation_text=f"Rata-rata Y: {mean_y:.1f}%",
+            annotation_position="bottom right",
+            annotation_font=dict(size=9.5, color=t["text_muted"]),
         )
 
     if stat is not None:
@@ -728,12 +803,15 @@ def chart_v8_distribusi(
     sub = df_filtered[(df_filtered["tipe_daerah"] == tipe) & df_filtered["persen_internet"].notna()].copy()
     fig = go.Figure()
 
+    med_x, med_y = [], []
     for thn in TAHUN_LIST:
         grp = sub[sub["tahun"] == thn]
         if grp.empty:
             continue
         is_act = int(thn) == int(tahun_aktif)
-        clr = t["accent"] if is_act else t["text_muted"]
+        clr = t["accent"] if is_act else t["pos_color"]
+        med_x.append(str(thn))
+        med_y.append(float(grp["persen_internet"].median()))
         fig.add_trace(
             go.Box(
                 x=[str(thn)] * len(grp),
@@ -742,10 +820,12 @@ def chart_v8_distribusi(
                 boxpoints="all",
                 jitter=0.28,
                 pointpos=-1.55,
-                marker=dict(color=clr, size=6 if is_act else 4.8, opacity=0.92 if is_act else 0.72),
+                marker=dict(color=clr, size=6 if is_act else 4.8, opacity=0.92 if is_act else 0.58),
                 line=dict(color=clr, width=2.2 if is_act else 1.4),
-                fillcolor="rgba(196,86,26,0.16)" if (is_act and tema == "Terang") else (
-                    "rgba(234,122,60,0.18)" if is_act else "rgba(143,143,138,0.14)"
+                fillcolor="rgba(213, 94, 0, 0.16)" if (is_act and tema == "Terang") else (
+                    "rgba(255, 107, 53, 0.20)" if is_act else (
+                        "rgba(0, 90, 181, 0.10)" if tema == "Terang" else "rgba(86, 180, 233, 0.12)"
+                    )
                 ),
                 text=grp["provinsi"],
                 hovertemplate="<b>%{text}</b> (Tahun %{x})<br>Akses internet: %{y:.2f}%<extra></extra>",
@@ -753,14 +833,43 @@ def chart_v8_distribusi(
             )
         )
 
+    if med_x:
+        fig.add_trace(
+            go.Scatter(
+                x=med_x,
+                y=med_y,
+                mode="lines+markers",
+                name="Median provinsi",
+                line=dict(color=t["ink"], width=2.0, dash="dash"),
+                marker=dict(size=7, color=t["ink"], symbol="diamond"),
+                hovertemplate="<b>Median %{x}</b>: %{y:.2f}%<extra></extra>",
+            )
+        )
+
+    sub_2024 = sub[sub["tahun"] == 2024]
+    if not sub_2024.empty:
+        min_row = sub_2024.loc[sub_2024["persen_internet"].idxmin()]
+        if float(min_row["persen_internet"]) < 25.0:
+            fig.add_annotation(
+                x="2024",
+                y=float(min_row["persen_internet"]),
+                text=f"{min_row['provinsi']}: {float(min_row['persen_internet']):.2f}%",
+                showarrow=True,
+                arrowhead=2,
+                ax=-45,
+                ay=-18,
+                font=dict(size=9.5, color=t["accent_text_ui"]),
+                arrowcolor=t["accent"],
+            )
+
     _base_layout(
         fig,
         t,
         title=f"Distribusi Akses Internet antar Provinsi 2019-2024 ({tipe})",
-        subtitle="Boxplot dan sebaran titik provinsi; outlier ekstrem dipertahankan sebagai data asli",
+        subtitle="Boxplot, sebaran titik provinsi, dan garis median; outlier ekstrem dipertahankan",
         height=445,
-        legend_pos="none",
-        top_margin=108,
+        legend_pos="top",
+        top_margin=124,
         bottom_margin=82,
         show_footer=show_footer,
     )
@@ -779,6 +888,7 @@ def chart_v3_choropleth(
     sorotan: str | None = None,
     tema: str = "Terang",
     show_footer: bool = True,
+    scale_mode: str = "Sekuensial (0-100%)",
 ) -> go.Figure:
     t = _theme(tema)
     gj_cw = _rewind_geojson_cw(geojson)
@@ -823,46 +933,66 @@ def chart_v3_choropleth(
                 ipm_str,
                 msk_str,
                 note_str,
+                valid["persen_internet"],
             ],
             axis=-1,
         )
-        fig.add_trace(
-            go.Choropleth(
-                geojson=gj_cw,
-                locations=valid["provinsi_geo"],
-                z=valid["persen_internet"],
-                featureidkey="properties.PROVINSI",
-                colorscale=t["map_scale"],
-                zmin=0,
-                zmax=100,
-                colorbar=dict(
-                    title=dict(
-                        text="AKSES INTERNET (%)",
-                        side="top",
-                        font=dict(color=t["text_muted"], size=10.5),
-                    ),
-                    orientation="h",
-                    x=0.5,
-                    xanchor="center",
-                    y=-0.04,
-                    yanchor="top",
-                    tickfont=dict(color=t["text_muted"], size=10.5),
-                    thickness=11,
-                    len=0.72,
-                    bgcolor="rgba(0,0,0,0)",
+        is_diverging = scale_mode.startswith("Divergen")
+        if is_diverging:
+            z_vals = valid["selisih_dari_nasional"]
+            max_abs = float(valid["selisih_dari_nasional"].abs().max()) if valid["selisih_dari_nasional"].notna().any() else 25.0
+            bound = max(25.0, float(np.ceil(max_abs / 5.0) * 5.0))
+            zmin_v, zmax_v, zmid_v = -bound, bound, 0.0
+            cscale = t["map_scale_diverging"]
+            cb_title = "SELISIH DARI NASIONAL (POIN)"
+            sub_txt = f"{tipe} · skala divergen (merah = di bawah nasional, biru = di atas); abu = kosong"
+        else:
+            z_vals = valid["persen_internet"]
+            zmin_v, zmax_v, zmid_v = 0.0, 100.0, None
+            cscale = t["map_scale"]
+            cb_title = "AKSES INTERNET (%)"
+            sub_txt = f"{tipe} · skala sekuensial biru 0-100%; abu = kosong / terfilter"
+
+        chor_kw = dict(
+            geojson=gj_cw,
+            locations=valid["provinsi_geo"],
+            z=z_vals,
+            featureidkey="properties.PROVINSI",
+            colorscale=cscale,
+            zmin=zmin_v,
+            zmax=zmax_v,
+            colorbar=dict(
+                title=dict(
+                    text=cb_title,
+                    side="top",
+                    font=dict(color=t["text_muted"], size=10.5),
                 ),
-                marker=dict(line=dict(color=t["border"], width=0.7)),
-                customdata=custom,
-                hovertemplate=(
-                    "<b>%{customdata[0]}</b> (Peringkat %{customdata[1]})<br>"
-                    "Akses internet: %{z:.2f}%<br>"
-                    "Selisih dari nasional: %{customdata[2]:+.2f} poin<br>"
-                    "IPM: %{customdata[3]} | Kemiskinan P0 Maret: %{customdata[4]}"
-                    "%{customdata[5]}<extra></extra>"
-                ),
-                name="Akses internet",
-            )
+                orientation="h",
+                x=0.5,
+                xanchor="center",
+                y=-0.04,
+                yanchor="top",
+                tickfont=dict(color=t["text_muted"], size=10.5),
+                thickness=11,
+                len=0.72,
+                bgcolor="rgba(0,0,0,0)",
+            ),
+            marker=dict(line=dict(color=t["border"], width=0.7)),
+            customdata=custom,
+            hovertemplate=(
+                "<b>%{customdata[0]}</b> (Peringkat %{customdata[1]})<br>"
+                "Akses internet: %{customdata[6]:.2f}%<br>"
+                "Selisih dari nasional: %{customdata[2]:+.2f} poin<br>"
+                "IPM: %{customdata[3]} | Kemiskinan P0 Maret: %{customdata[4]}"
+                "%{customdata[5]}<extra></extra>"
+            ),
+            name="Akses internet",
         )
+        if zmid_v is not None:
+            chor_kw["zmid"] = zmid_v
+        fig.add_trace(go.Choropleth(**chor_kw))
+    else:
+        sub_txt = f"{tipe} · skala sekuensial biru 0-100%; abu = kosong / terfilter"
 
     focus_provs = []
     if provinsi_terpilih and provinsi_terpilih in PROVINCE_TO_GEO:
@@ -897,7 +1027,7 @@ def chart_v3_choropleth(
         fig,
         t,
         title=f"Sebaran Akses Internet 38 Provinsi ({tahun})",
-        subtitle=f"{tipe} · skala monokrom hangat 0-100%; abu = kosong / terfilter",
+        subtitle=sub_txt,
         height=470,
         footer=footer,
         legend_pos="none",
@@ -931,9 +1061,9 @@ def chart_detail_provinsi(
     fig = go.Figure()
 
     styles = {
-        "Perkotaan": {"label": "Perkotaan", "color": t["ink"], "width": 2.6, "dash": "solid"},
+        "Perkotaan": {"label": "Perkotaan", "color": t["pos_color"], "width": 2.6, "dash": "solid"},
         "Perdesaan": {"label": "Perdesaan", "color": t["accent"], "width": 2.6, "dash": "solid"},
-        "Perkotaan+Perdesaan": {"label": "Total", "color": t["text_muted"], "width": 2.4, "dash": "solid"},
+        "Perkotaan+Perdesaan": {"label": "Total", "color": t["ink"], "width": 2.4, "dash": "solid"},
     }
     for tipe, st in styles.items():
         grp = sub[sub["tipe_daerah"] == tipe]
