@@ -31,7 +31,6 @@ def generate_insights(clean_dir: Path = CLEAN_DIR, out_path: Path = DOCS_DIR / "
     df = pd.read_csv(clean_dir / "dataset_final_long.csv")
     nas = pd.read_csv(clean_dir / "dataset_nasional.csv")
 
-    # 1. Kesenjangan antar provinsi 2024 (Total).
     rank_2024 = ranking(df, 2024, "Perkotaan+Perdesaan")
     top1 = rank_2024.iloc[0]
     top2 = rank_2024.iloc[1]
@@ -42,7 +41,6 @@ def generate_insights(clean_dir: Path = CLEAN_DIR, out_path: Path = DOCS_DIR / "
     )
     spread_2024 = float(top1["persen_internet"] - bot1["persen_internet"])
 
-    # 2. Kesenjangan kota vs desa.
     gap_nas_2019 = gap_nasional(nas, 2019)
     gap_nas_2024 = gap_nasional(nas, 2024)
     dumb_2024 = dumbbell_data(df, 2024)
@@ -51,7 +49,6 @@ def generate_insights(clean_dir: Path = CLEAN_DIR, out_path: Path = DOCS_DIR / "
     gap_top3 = dumb_2024.iloc[2]
     gap_bot1 = dumb_2024.iloc[-1]
 
-    # 3. Tren nasional 2019 -> 2024.
     def _nas_val(thn, tipe):
         return float(nas[(nas["tahun"] == thn) & (nas["tipe_daerah"] == tipe)]["persen_internet"].iloc[0])
 
@@ -70,14 +67,12 @@ def generate_insights(clean_dir: Path = CLEAN_DIR, out_path: Path = DOCS_DIR / "
         ].iloc[0]
     )
 
-    # 4. Korelasi IPM vs Akses Internet (2019 vs 2024).
     sc_ipm_2019 = titik_scatter_ipm(df, 2019, "Perkotaan+Perdesaan")
     sc_ipm_2024 = titik_scatter_ipm(df, 2024, "Perkotaan+Perdesaan")
     st_ipm_19 = pearson(sc_ipm_2019["ipm"], sc_ipm_2019["persen_internet"])
     st_ipm_24 = pearson(sc_ipm_2024["ipm"], sc_ipm_2024["persen_internet"])
     tren_ipm_txt = _arah_kekuatan(st_ipm_19["r"], st_ipm_24["r"])
 
-    # 5. Pola di bawah rata-rata nasional per wilayah pulau (2024).
     comp_tot = komposisi_status(df, "Perkotaan+Perdesaan")
     bawah_2024 = rank_2024[rank_2024["status_vs_nasional"] == "Di bawah rata-rata"]
     atas_2024 = rank_2024[rank_2024["status_vs_nasional"] == "Di atas rata-rata"]
@@ -96,7 +91,6 @@ def generate_insights(clean_dir: Path = CLEAN_DIR, out_path: Path = DOCS_DIR / "
     top3_wil_str = f"{top3_wil[0]}, {top3_wil[1]}, dan {top3_wil[2]}"
     daftar_bawah_2024 = ", ".join(bawah_2024["provinsi"].tolist())
 
-    # 6. Cadangan: Korelasi Kemiskinan P0 Maret vs Akses Internet (2019 vs 2024).
     sc_msk_2019 = titik_scatter_miskin(df, 2019, "Perkotaan+Perdesaan")
     sc_msk_2024 = titik_scatter_miskin(df, 2024, "Perkotaan+Perdesaan")
     st_msk_19 = pearson(sc_msk_2019["persen_miskin"], sc_msk_2019["persen_internet"])

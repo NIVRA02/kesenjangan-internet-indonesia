@@ -304,7 +304,6 @@ def build_final(dataset_dir: Path = DATASET_DIR, out_dir: Path = CLEAN_DIR) -> d
         "514 kab/kota dibuang; alias KEPULAUAN RIAU dan D I YOGYAKARTA diterapkan; 6 baris INDONESIA dipisah",
     )
 
-    # Susun tabel nasional (18 baris: 6 tahun x 3 tipe).
     df_nasional = (
         df_int_nas.merge(df_msk_nas, on=["tahun", "tipe_daerah"], how="inner")
         .merge(df_ipm_nas, on="tahun", how="left")
@@ -326,7 +325,6 @@ def build_final(dataset_dir: Path = DATASET_DIR, out_dir: Path = CLEAN_DIR) -> d
         .reset_index(drop=True)[NASIONAL_COLUMNS]
     )
 
-    # Kerangka lengkap 38 provinsi x 6 tahun x 3 tipe = 684 baris.
     grid = pd.MultiIndex.from_product(
         [TAHUN_LIST, PROVINCE_ORDER, TIPE_DAERAH_ORDER],
         names=["tahun", "provinsi", "tipe_daerah"],
@@ -381,7 +379,6 @@ def build_final(dataset_dir: Path = DATASET_DIR, out_dir: Path = CLEAN_DIR) -> d
     )
     log("pipeline", "8-12. Kolom pemetaan, turunan, dan flag anomali", 684, len(df_long), "15 kolom final")
 
-    # Ringkasan kualitas data yang disyaratkan Bagian 4.5.
     for col in ["persen_internet", "persen_miskin", "ipm", "gap_kota_desa", "status_vs_nasional"]:
         n_na = int(df_long[col].isna().sum())
         log("missing_value", f"NaN kolom {col}", len(df_long), n_na, f"{n_na / len(df_long) * 100:.2f}% kosong")
@@ -405,7 +402,6 @@ def build_final(dataset_dir: Path = DATASET_DIR, out_dir: Path = CLEAN_DIR) -> d
             f"Internet={n_int}; Scatter V5 IPM={n_v5}; Scatter V6 Kemiskinan={n_v6}",
         )
 
-    # Validasi akhir wajib lolos sebelum menulis file keluaran.
     val_results = run_all(df_long, df_nasional, GEOJSON_PATH)
     log("validasi", "Uji otomatis src/validate.py", len(val_results), len(val_results), "Semua uji lolos")
 

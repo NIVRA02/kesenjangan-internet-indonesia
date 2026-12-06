@@ -11,7 +11,7 @@ Tanggal pengerjaan dan verifikasi: 6 Desember 2026
 Seluruh file berikut dibuat dari awal, terhubung satu sama lain, dan tidak menyentuh folder `dataset\`, `Project_UAS_Data_Visualisasi.pdf`, `Rancangan_Project_UAS_Data_Visualisasi.docx`, maupun video referensi `.mp4`:
 
 - `requirements.txt` (126 B): daftar 9 dependensi Python (`pandas`, `numpy`, `openpyxl`, `scipy`, `plotly`, `streamlit`, `nbformat`, `nbconvert`, `ipykernel`).
-- `.streamlit/config.toml` (134 B): konfigurasi tema gelap baku Streamlit (`base="dark"`, aksen biru `#5BA4F5`) agar seluruh widget bawaan serasi dengan studio gelap.
+- `.streamlit/config.toml`: konfigurasi tema dasar Neo-Brutalis (`base="light"`, latar `#F4F0E6`, aksen `#D55E00`).
 - `src/__init__.py` (0 B): penanda paket Python `src`.
 - `src/config.py` (11.077 B): jalur file, daftar kanonik 38 provinsi, pemetaan `provinsi_geo` dan `wilayah_pulau`, alias IPM, daftar DOB Papua, konstanta catatan, serta palet warna WCAG AA Gelap dan Terang.
 - `src/cleaning.py` (19.081 B): pipeline pembersihan dan penggabungan 3 tabel BPS mentah menjadi tabel long 684 baris, agregat nasional 18 baris, tabel pemetaan nama, audit kualitas, dan workbook Excel 5 sheet.
@@ -186,4 +186,4 @@ Dokumen `.docx` tidak diubah sesuai batasan ruang lingkup. Berikut butir yang di
 3. **Dokumentasi asimetri DOB Papua dan aturan scatter V5:** Tambahkan catatan bahwa IPM DOB Papua terisi sejak 2022 sedangkan Internet dan Kemiskinan mulai 2024, sehingga scatter V5 (IPM vs Internet) tahun 2022 dan 2023 mengecualikan `PAPUA` dan `PAPUA BARAT` (`n = 32`) agar cakupan wilayah sebanding.
 4. **Dokumentasi anomali sumber BPS `KEP. RIAU` 2022:** Cantumkan secara transparan pada subbab kualitas data bahwa nilai 2022 (`85,00%` Kota, `94,95%` Desa, `82,40%` Total) dipertahankan apa adanya dengan penandaan eksplisit.
 5. **Angka final hasil eksekusi:** Perbarui ringkasan dataset menjadi 684 baris x 15 kolom (618 baris lengkap 3 variabel utama), tabel agregat nasional terpisah 18 baris x 6 kolom, serta angka korelasi 2024 aktual (`r = 0,912` untuk IPM vs Internet, `r = -0,877` untuk Kemiskinan P0 Maret vs Internet).
-6. **Arah antarmuka dashboard:** Perbarui deskripsi desain UI untuk mencerminkan kanvas studio gelap (`#0A0B0E`) dengan toggle tema Terang (`#F8FAFC`), header minimalis terpusat, strip KPI terhierarki, dan dock kapsul navigasi bawah 3 halaman.
+6. **Arah antarmuka dashboard:** Perbarui deskripsi desain UI untuk mencerminkan tema **Neo-Brutalisme** (`#F4F0E6` Terang / `#141413` Gelap), topbar navigasi 1 baris, hero 2 kolom dengan grafik tren 0-100%, grid Regional Pulse & Top/Bottom 5, tab *progressive disclosure*, gradien perseptual kontinu 7-stop, dan encoding Okabe-Ito.

@@ -119,18 +119,18 @@ NASIONAL_COLUMNS = [
 ]
 
 DESIGN_READ = (
-    "Reading this as: Editorial vintage-modern public-data dashboard for university evaluators "
-    "and policy readers, inspired by OldSoul Construction, dial ENERGY 2 / RHYTHM 3 / MOTION 1."
+    "Reading this as: Neo-Brutalist High-Density Bento public-data dashboard for university "
+    "evaluators and policy readers, dial ENERGY 3 / RHYTHM 2 / MOTION 2."
 )
 
 DESIGN_REASONS = {
-    "palet_monokrom_hangat": "Kanvas --bone (#DEDFD3) dan --ink (#1E1E1C) dengan aksen tunggal terakota (#C4561A) memusatkan perhatian pada peta, headline, dan data terpenting.",
-    "mode_gelap_inversi": "Mode Gelap membalik kanvas ke --ink (#1E1E1C) dan teks ke --bone (#DEDFD3) sambil menjaga kontras WCAG AA (>= 4,5:1) di seluruh grafik.",
-    "tipografi_editorial": "Archivo Heavy (900) untuk headline raksasa, Instrument Serif untuk cap logo editorial, dan Archivo UI (400/600) dengan label kapital berkurung dimuat lokal luring.",
-    "kombinasi_marker_monokrom": "Scatter 6 wilayah pulau memadukan 6 bentuk marker berbeda dengan gradasi monokrom plus 1 aksen terakota pada Maluku-Papua agar tetap ramah buta warna.",
-    "radius_terkendali": "Bentuk pil (9999px) dibatasi pada kapsul CTA utama; panel dan kontrol memakai sudut tajam 2px-4px sesuai bahasa editorial cetak.",
-    "tekstur_grain": "Overlay noise feTurbulence tipis (7%, pointer-events: none) memberi tekstur kertas tanpa mengganggu keterbacaan angka.",
+    "palet_neobrutalis": "Kanvas --bg (#F4F0E6 Terang / #141413 Gelap) dengan bingkai solid 2px dan bayangan offset keras menjaga hierarki tegas, sementara Kuning (#FFD84D) dibatasi hanya untuk kontrol UI aktif.",
+    "mode_gelap_inversi": "Mode Gelap membalik kanvas ke #141413 dan teks ke #F7F4EB sambil menjaga kontras WCAG AA (>= 4,5:1) di seluruh kartu dan grafik.",
+    "tipografi_neobrutalis": "Archivo (400/600/900) dimuat lokal luring untuk tampilan display uppercase berkarakter dan keterbacaan angka tabular (tabular-nums).",
+    "kombinasi_marker_monokrom": "Scatter 6 wilayah pulau memadukan 6 warna kategorikal Okabe-Ito ramah buta warna dengan 6 bentuk marker berbeda.",
+    "radius_terkendali": "Sudut tajam 2px diterapkan konsisten di seluruh kartu, tombol, dan kontrol sesuai bahasa grafis Neo-Brutalis.",
     "gradien_perseptual_kontinu": "Skala kontinu 7-stop (Vermilion -> Amber -> Teal -> Biru Kobalt) menghilangkan patahan warna biner di sekitar rata-rata nasional.",
+    "baseline_jujur": "Seluruh grafik batang dan tren persentase memakai sumbu Y/X mulai 0% agar proporsi disparitas tidak terdistorsi.",
 }
 
 CONTINUOUS_SCALE_LIGHT = [

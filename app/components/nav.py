@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 
 
-def render_editorial_nav(active_page: str, df_long: pd.DataFrame, on_hero: bool = False):
+def render_editorial_nav(active_page: str, df_long: pd.DataFrame):
     pages_map = st.session_state.get("_pages_map", {})
     tema_aktif = st.session_state.get("tema", "Terang")
     lang_aktif = st.session_state.get("lang", "ID")

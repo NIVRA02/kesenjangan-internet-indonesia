@@ -31,7 +31,7 @@ def render():
     wilayah = flt["wilayah_pulau"]
     sorotan = flt["provinsi_sorotan"]
 
-    render_editorial_nav("analysis", df_long=df_long, on_hero=False)
+    render_editorial_nav("analysis", df_long=df_long)
 
     render_page_header(
         kicker=f"TAHUN {tahun} · {tipe.upper()}",

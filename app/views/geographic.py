@@ -51,7 +51,7 @@ def render():
         if cur_sorotan != "Tidak ada" and sel in PROVINCE_ORDER and sel != cur_sorotan:
             st.session_state["_pending_sorotan"] = sel
 
-    render_editorial_nav("geographic", df_long=df_long, on_hero=False)
+    render_editorial_nav("geographic", df_long=df_long)
 
     render_page_header(
         kicker=f"38 PROVINSI · TAHUN {tahun} · {tipe.upper()}",

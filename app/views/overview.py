@@ -19,7 +19,7 @@ from src.analysis import gap_nasional, ranking
 
 
 def render():
-    df_long, df_nasional, geojson = get_data_or_stop()
+    df_long, df_nasional, _ = get_data_or_stop()
     flt = st.session_state["active_filters"]
     tema = flt["tema"]
     lang = flt.get("lang", "ID")
@@ -27,8 +27,8 @@ def render():
     tipe = flt["tipe_daerah"]
     wilayah = flt["wilayah_pulau"]
 
-    render_editorial_nav("overview", df_long=df_long, on_hero=True)
-    render_editorial_hero(df_nasional, geojson, tema=tema, lang=lang)
+    render_editorial_nav("overview", df_long=df_long)
+    render_editorial_hero(df_nasional, tema=tema, lang=lang)
 
     render_section_heading("01", "RINGKASAN NASIONAL", anchor_id="bagian-ringkasan")
 

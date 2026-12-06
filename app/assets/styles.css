@@ -1,6 +1,5 @@
 :root {
   --font-display: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-ui: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --radius-card: 2px;
   --radius-ctrl: 2px;
@@ -11,7 +10,7 @@
   --nb-shadow-hover: 6px 6px 0px var(--nb-shadow);
 }
 
-/* ---------------- ANIMASI MEKANIS & GARIS ---------------- */
+/* Entrance and SVG line-draw motion */
 @keyframes edFadeUp {
   from {
     opacity: 0;
@@ -43,7 +42,7 @@
   }
 }
 
-/* ---------------- BASE & SHELL STREAMLIT ---------------- */
+/* Base Streamlit shell */
 .stApp,
 [data-testid="stAppViewContainer"] {
   background-color: var(--bg) !important;
@@ -99,7 +98,7 @@
   line-height: 1.45 !important;
 }
 
-/* ---------------- AFFORDANCE & FOKUS KEYBOARD ---------------- */
+/* Interactive affordance and keyboard focus */
 a[href],
 button,
 summary,
@@ -130,7 +129,7 @@ select:focus-visible,
   outline-offset: 2px !important;
 }
 
-/* ---------------- TOPBAR NAVIGASI NEO-BRUTALIS ---------------- */
+/* Topbar navigation */
 .st-key-ed_topbar {
   background-color: var(--surface);
   border: var(--nb-border);
@@ -138,36 +137,6 @@ select:focus-visible,
   padding: 0.65rem 1rem;
   margin-bottom: 1.35rem;
   box-shadow: var(--nb-shadow-card);
-}
-
-.ed-brand {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1.05;
-}
-
-.ed-brand-mark {
-  display: inline-block;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 1.15rem;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-  background-color: var(--nb-highlight);
-  color: var(--nb-highlight-ink);
-  border: 2px solid #111111;
-  padding: 0.2rem 0.5rem;
-  box-shadow: 2px 2px 0px var(--nb-shadow);
-}
-
-.ed-brand-sub {
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-top: 0.3rem;
 }
 
 .st-key-ed_topbar [data-testid="stPageLink-NavLink"] {
@@ -260,7 +229,7 @@ select:focus-visible,
   color: var(--nb-highlight-ink) !important;
 }
 
-/* ---------------- HERO NEO-BRUTALIS 2-KOLOM ---------------- */
+/* Hero card */
 .st-key-hero_canvas_wrap {
   margin-bottom: 1.6rem;
   animation: edFadeUp 0.35s ease-out both;
@@ -431,7 +400,7 @@ select:focus-visible,
   color: #FFFFFF !important;
 }
 
-/* ---------------- PAGE HEADER & SECTION HEADING ---------------- */
+/* Page header and section headings */
 .editorial-page-header {
   background-color: var(--surface);
   border: var(--nb-border);
@@ -510,7 +479,7 @@ h2.ed-section-title {
   margin: 0 !important;
 }
 
-/* ---------------- KPI STRIP & PROPORTIONAL BARS ---------------- */
+/* KPI strip and proportional bars */
 .ed-kpi-strip {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -542,14 +511,6 @@ h2.ed-section-title {
   box-shadow: var(--nb-shadow-hover);
 }
 
-.ed-kpi-card--primary {
-  border-top: 3px solid var(--border);
-}
-
-.ed-kpi-card--accent {
-  border-top: 3px solid var(--border);
-}
-
 .ed-kpi-label {
   font-size: 0.68rem;
   font-weight: 800;
@@ -578,10 +539,6 @@ h2.ed-section-title {
   color: var(--text-muted);
 }
 
-.ed-kpi-card--accent .ed-kpi-value {
-  color: var(--ink);
-}
-
 .ed-kpi-sub {
   font-size: 0.75rem;
   font-weight: 500;
@@ -608,11 +565,7 @@ h2.ed-section-title {
   transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.ed-kpi-bar-fill--accent {
-  background-color: var(--accent);
-}
-
-/* ---------------- REGIONAL PULSE (6-KOLOM BENTO) ---------------- */
+/* Regional pulse bento grid */
 .ed-mini-head {
   font-size: 0.78rem;
   font-weight: 600;
@@ -641,10 +594,6 @@ h2.ed-section-title {
   box-shadow: 5px 5px 0px var(--nb-shadow);
 }
 
-.ed-region-card--low {
-  border-left: 5px solid var(--accent);
-}
-
 .ed-region-name {
   font-size: 0.65rem;
   font-weight: 800;
@@ -666,10 +615,6 @@ h2.ed-section-title {
   margin-top: 0.2rem;
 }
 
-.ed-region-card--low .ed-region-val {
-  color: var(--ink);
-}
-
 .ed-region-sub {
   font-size: 0.68rem;
   font-weight: 600;
@@ -678,7 +623,7 @@ h2.ed-section-title {
   margin-bottom: 0.35rem;
 }
 
-/* ---------------- TOP 5 vs BOTTOM 5 LEADERBOARD ---------------- */
+/* Top 5 vs Bottom 5 leaderboard */
 .ed-board-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -693,10 +638,6 @@ h2.ed-section-title {
   border-radius: var(--radius-card);
   padding: 1rem 1.15rem;
   box-shadow: var(--nb-shadow-card);
-}
-
-.ed-board-card--accent {
-  border-top-color: var(--border);
 }
 
 .ed-board-head {
@@ -746,10 +687,6 @@ h2.ed-section-title {
   font-variant-numeric: tabular-nums;
 }
 
-.ed-board-card--accent .ed-board-val {
-  color: var(--ink);
-}
-
 .ed-board-bar-track {
   width: 100%;
   height: 6px;
@@ -763,11 +700,7 @@ h2.ed-section-title {
   background-color: var(--pos-color);
 }
 
-.ed-board-bar-fill--accent {
-  background-color: var(--accent);
-}
-
-/* ---------------- INSIGHT STRIP (TEMUAN UTAMA) ---------------- */
+/* Insight strip */
 .ed-insight-box {
   background-color: var(--surface);
   border: var(--nb-border);
@@ -823,7 +756,7 @@ h2.ed-section-title {
   color: var(--ink-2);
 }
 
-/* ---------------- PANEL GRAFIK & DETAIL ---------------- */
+/* Chart panels and province detail card */
 .st-key-panel_v1,
 .st-key-panel_v7,
 .st-key-panel_v2,
@@ -906,10 +839,6 @@ h2.ed-section-title {
   transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.ed-bullet-fill--accent {
-  background-color: var(--accent);
-}
-
 .ed-bullet-marker {
   position: absolute;
   top: -4px;
@@ -971,7 +900,7 @@ h2.ed-section-title {
   color: var(--accent-text-ui);
 }
 
-/* ---------------- EDITORIAL TABS NEO-BRUTALIS ---------------- */
+/* Tabs */
 [data-testid="stTabs"] [role="tablist"] {
   gap: 0.45rem;
   border-bottom: 2px solid var(--border);
@@ -1006,7 +935,7 @@ h2.ed-section-title {
   box-shadow: 3px 3px 0px var(--nb-shadow) !important;
 }
 
-/* ---------------- SIDEBAR FILTER ---------------- */
+/* Sidebar filters */
 [data-testid="stSidebar"] {
   background-color: var(--paper) !important;
   border-right: 2px solid var(--border) !important;
@@ -1160,7 +1089,7 @@ li[role="option"][aria-selected="true"] {
   color: #FFFFFF !important;
 }
 
-/* ---------------- TOMBOL UMUM, EXPANDER & FOOTER ---------------- */
+/* Main buttons, expanders, and footer */
 [data-testid="stMain"] .stDownloadButton > button,
 [data-testid="stMain"] .stButton > button {
   background-color: var(--surface) !important;
@@ -1225,7 +1154,7 @@ li[role="option"][aria-selected="true"] {
   margin-right: 0.65rem;
 }
 
-/* ---------------- RESPONSIF ---------------- */
+/* Responsive breakpoints */
 @media (max-width: 1024px) {
   .ed-hero-card {
     grid-template-columns: 1fr;

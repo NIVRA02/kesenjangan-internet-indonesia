@@ -1,61 +1,7 @@
 import html
-import json
 
 import pandas as pd
 import streamlit as st
-
-
-@st.cache_data(show_spinner=False)
-def _build_indonesia_map_svg(geojson_dump: str, tema: str) -> str:
-    geojson = json.loads(geojson_dump)
-    lon_min, lon_max = 94.5, 141.2
-    lat_min, lat_max = -11.2, 6.2
-    svg_w, svg_h = 560.0, 210.0
-    pad_x, pad_y = 14.0, 12.0
-
-    def _proj(lon: float, lat: float) -> tuple[float, float]:
-        x = pad_x + ((lon - lon_min) / (lon_max - lon_min)) * (svg_w - 2 * pad_x)
-        y = pad_y + (1.0 - (lat - lat_min) / (lat_max - lat_min)) * (svg_h - 2 * pad_y)
-        return x, y
-
-    shades_light = ["#4A4943", "#5B5952", "#3D3C37", "#6E6C64"]
-    shades_dark = ["#52514A", "#66645C", "#42413B", "#78766D"]
-    shades = shades_light if tema == "Terang" else shades_dark
-    accent_fill = "#C4561A" if tema == "Terang" else "#E87A3E"
-    stroke_clr = "#161614" if tema == "Terang" else "#0B0C0A"
-
-    paths = []
-    for idx, feat in enumerate(geojson.get("features", [])):
-        props = feat.get("properties", {}) or {}
-        name = str(props.get("PROVINSI", props.get("name", ""))).upper()
-        geom = feat.get("geometry", {})
-        gtype = geom.get("type")
-        polys = geom.get("coordinates", []) if gtype == "MultiPolygon" else [geom.get("coordinates", [])]
-        d_parts = []
-        for poly in polys:
-            for ring in poly:
-                if len(ring) < 3:
-                    continue
-                pts = [_proj(pt[0], pt[1]) for pt in ring[::2]]
-                if not pts:
-                    continue
-                segs = [f"M{pts[0][0]:.1f},{pts[0][1]:.1f}"] + [f"L{x:.1f},{y:.1f}" for x, y in pts[1:]] + ["Z"]
-                d_parts.append("".join(segs))
-        if d_parts:
-            is_east = "PAPUA" in name or "MALUKU" in name
-            fill = accent_fill if is_east else shades[idx % len(shades)]
-            opacity = "0.92" if is_east else "0.88"
-            paths.append(
-                f'<path d="{" ".join(d_parts)}" fill="{fill}" fill-opacity="{opacity}" '
-                f'stroke="{stroke_clr}" stroke-width="0.65"/>'
-            )
-
-    return (
-        f'<svg class="ed-hero-map-svg" viewBox="0 0 {int(svg_w)} {int(svg_h)}" '
-        f'preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
-        f'<g>{"".join(paths)}</g>'
-        f"</svg>"
-    )
 
 
 @st.cache_data(show_spinner=False)
@@ -138,7 +84,7 @@ def _build_mini_trend_svg(nas_records: list[dict], tema: str) -> str:
     )
 
 
-def render_editorial_hero(df_nasional: pd.DataFrame, geojson: dict, tema: str, lang: str = "ID"):
+def render_editorial_hero(df_nasional: pd.DataFrame, tema: str, lang: str = "ID"):
     pages_map = st.session_state.get("_pages_map", {})
     mini_svg = _build_mini_trend_svg(df_nasional.to_dict("records"), tema)
 

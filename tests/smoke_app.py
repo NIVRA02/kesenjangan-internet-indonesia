@@ -34,7 +34,6 @@ def test_entrypoint_nav_theme_and_reset():
     assert not at.exception, f"Toggle top-bar kembali ke Terang gagal: {at.exception}"
     assert at.session_state["tema"] == "Terang"
 
-    # Toggle tema lewat sidebar radio.
     at.sidebar.radio(key="tema").set_value("Gelap").run()
     assert not at.exception, f"Toggle sidebar Gelap gagal: {at.exception}"
     assert at.session_state["tema"] == "Gelap"
@@ -42,7 +41,6 @@ def test_entrypoint_nav_theme_and_reset():
     assert not at.exception, f"Toggle sidebar Terang gagal: {at.exception}"
     assert at.session_state["tema"] == "Terang"
 
-    # Toggle bahasa ID -> EN -> ID.
     at.button(key="nav_lang_overview").click().run()
     assert not at.exception, f"Toggle bahasa EN gagal: {at.exception}"
     assert at.session_state["lang"] == "EN"
@@ -50,18 +48,15 @@ def test_entrypoint_nav_theme_and_reset():
     assert not at.exception, f"Toggle bahasa ID gagal: {at.exception}"
     assert at.session_state["lang"] == "ID"
 
-    # Reset filter lewat tombol ATUR ULANG FILTER.
     at.sidebar.select_slider(key="tahun").set_value(2022).run()
     assert not at.exception
     _find_sidebar_button(at, "ATUR ULANG FILTER").click().run()
     assert not at.exception, f"Reset filter gagal: {at.exception}"
     assert at.session_state["tahun"] == 2024
 
-    # CTA Hero -> navigasi ke halaman Analysis.
     at.button(key="hero_cta_analysis").click().run()
     assert not at.exception, f"Klik CTA Hero ke Analysis gagal: {at.exception}"
 
-    # Pastikan tema Gelap aman juga di halaman Analysis.
     at.button(key="nav_theme_analysis").click().run()
     assert not at.exception, f"Toggle tema di Analysis gagal: {at.exception}"
     assert at.session_state["tema"] == "Gelap"

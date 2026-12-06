@@ -57,7 +57,6 @@ def _build_font_faces_css() -> str:
         ("Archivo", 400, "archivo_400.woff2"),
         ("Archivo", 600, "archivo_600.woff2"),
         ("Archivo", 900, "archivo_900.woff2"),
-        ("Instrument Serif", 400, "instrument_serif_400.woff2"),
     ]
     blocks = []
     for family, weight, filename in specs:
@@ -85,15 +84,10 @@ def inject_theme_css(tema: str):
     css_body = CSS_PATH.read_text(encoding="utf-8")
     fonts_css = _build_font_faces_css()
     color_scheme = "dark" if tema == "Gelap" else "light"
-    grain_opacity = "0.065" if tema == "Terang" else "0.045"
-    grain_blend = "multiply" if tema == "Terang" else "screen"
-    hero_left_top = "#84857D" if tema == "Terang" else "#141412"
     vars_block = f"""
     {fonts_css}
     :root {{
       color-scheme: {color_scheme};
-      --bone: {t["bg"]};
-      --bone-2: {t["surface"]};
       --paper: {t["paper"]};
       --ink: {t["ink"]};
       --ink-2: {t["ink_2"]};
@@ -105,7 +99,6 @@ def inject_theme_css(tema: str):
       --text: {t["text"]};
       --text-muted: {t["text_muted"]};
       --photo-top: {t["photo_top"]};
-      --hero-left-top: {hero_left_top};
       --pos-color: {t["pos_color"]};
       --pos-text-ui: {t["pos_text_ui"]};
       --accent: {t["accent"]};
@@ -114,8 +107,6 @@ def inject_theme_css(tema: str):
       --nb-highlight: {t.get("nb_highlight", "#FFD84D")};
       --nb-highlight-ink: #111111;
       --nb-shadow: {t.get("nb_shadow", "#111111")};
-      --grain-opacity: {grain_opacity};
-      --grain-blend: {grain_blend};
       --primary-color: {t["accent"]};
       --background-color: {t["bg"]};
       --secondary-background-color: {t["surface"]};
@@ -171,28 +162,6 @@ def render_context_notices(tahun: int, tipe: str, has_kepriau: bool = False):
         st.markdown(f'<div class="context-banner"><span class="context-tag">( CATATAN DATA )</span> {joined}</div>', unsafe_allow_html=True)
 
 
-def render_active_filter_bar(flt: dict):
-    tahun = int(flt.get("tahun", 2024))
-    tipe = str(flt.get("tipe_daerah", "Perkotaan+Perdesaan"))
-    wilayah = flt.get("wilayah_pulau", [])
-    sorotan = str(flt.get("provinsi_sorotan", "Tidak ada"))
-
-    wil_txt = "SEMUA PULAU (6/6)" if len(wilayah) == 6 else f"{len(wilayah)}/6 WILAYAH"
-    chips = [
-        f'<span class="ed-filter-chip">TAHUN: {tahun}</span>',
-        f'<span class="ed-filter-chip">TIPE: {html.escape(tipe.upper())}</span>',
-        f'<span class="ed-filter-chip">CAKUPAN: {html.escape(wil_txt)}</span>',
-    ]
-    if sorotan and sorotan != "Tidak ada":
-        chips.append(f'<span class="ed-filter-chip ed-filter-chip--accent">SOROTAN: {html.escape(sorotan)}</span>')
-
-    st.markdown(
-        f'<div class="ed-filter-bar" role="status" aria-label="Ringkasan filter aktif">'
-        f'<span class="ed-filter-label">( FILTER AKTIF )</span>{"".join(chips)}</div>',
-        unsafe_allow_html=True,
-    )
-
-
 def render_insight_strip(title: str, items: list[dict]):
     if not items:
         return
@@ -220,11 +189,7 @@ def render_insight_strip(title: str, items: list[dict]):
 def render_kpi_strip(items: list[dict]):
     tema = st.session_state.get("tema", "Terang")
     cards = []
-    for idx, item in enumerate(items):
-        is_accent = bool(item.get("accent", False))
-        cls = "ed-kpi-card ed-kpi-card--primary" if idx == 0 else (
-            "ed-kpi-card ed-kpi-card--accent" if is_accent else "ed-kpi-card"
-        )
+    for item in items:
         lbl = html.escape(str(item["label"]).upper())
         val = html.escape(str(item["value"]))
         if val.endswith(" poin"):
@@ -240,7 +205,7 @@ def render_kpi_strip(items: list[dict]):
                 f'<div class="ed-kpi-bar-fill" style="width: {clamped:.1f}%; background-color: {bar_clr};"></div></div>'
             )
         cards.append(
-            f'<div class="{cls}">'
+            f'<div class="ed-kpi-card">'
             f'<div class="ed-kpi-label">( {lbl} )</div>'
             f'<div class="ed-kpi-value">{val}</div>'
             f'<div class="ed-kpi-sub">{sub}</div>'
