@@ -1,0 +1,20 @@
+bagian,indikator,baris_masuk,baris_keluar,keterangan
+pipeline,1. Deteksi file sumber XLSX,2,2,"Internet=Query Builder Result - Minggu, 06 Desember 2026 pukul 13.52.28 WIB.xlsx; IPM+Kemiskinan=Query Builder Result - Minggu, 06 Desember 2026 pukul 14.16.22 WIB.xlsx"
+pipeline,2. Parse Internet (long),39,684,38 provinsi x 6 tahun x 3 tipe; 18 baris INDONESIA dipisah ke nasional
+pipeline,3. Parse Kemiskinan P0 Maret (long),39,684,Grup Jumlah disamakan ke Perkotaan+Perdesaan; 18 baris INDONESIA dipisah ke nasional
+pipeline,4. Parse IPM (filter provinsi case-sensitive),579,228,514 kab/kota dibuang; alias KEPULAUAN RIAU dan D I YOGYAKARTA diterapkan; 6 baris INDONESIA dipisah
+pipeline,5-7. Kerangka lengkap dan left merge 3 tabel,684,684,0 duplikat kunci
+pipeline,"8-12. Kolom pemetaan, turunan, dan flag anomali",684,684,15 kolom final
+missing_value,NaN kolom persen_internet,684,66,9.65% kosong
+missing_value,NaN kolom persen_miskin,684,66,9.65% kosong
+missing_value,NaN kolom ipm,684,36,5.26% kosong
+missing_value,NaN kolom gap_kota_desa,684,78,11.40% kosong
+missing_value,NaN kolom status_vs_nasional,684,66,9.65% kosong
+kelengkapan,"Baris dengan ketiga variabel (Internet, Miskin, IPM) terisi",684,618,Gabungan 3 tipe daerah
+cakupan_tahunan,Cakupan tahun 2019 (tipe Total),38,34,Internet=34; Scatter V5 IPM=34; Scatter V6 Kemiskinan=34
+cakupan_tahunan,Cakupan tahun 2020 (tipe Total),38,34,Internet=34; Scatter V5 IPM=34; Scatter V6 Kemiskinan=34
+cakupan_tahunan,Cakupan tahun 2021 (tipe Total),38,34,Internet=34; Scatter V5 IPM=34; Scatter V6 Kemiskinan=34
+cakupan_tahunan,Cakupan tahun 2022 (tipe Total),38,34,Internet=34; Scatter V5 IPM=32; Scatter V6 Kemiskinan=34
+cakupan_tahunan,Cakupan tahun 2023 (tipe Total),38,34,Internet=34; Scatter V5 IPM=32; Scatter V6 Kemiskinan=34
+cakupan_tahunan,Cakupan tahun 2024 (tipe Total),38,38,Internet=38; Scatter V5 IPM=38; Scatter V6 Kemiskinan=38
+validasi,Uji otomatis src/validate.py,5,5,Semua uji lolos
