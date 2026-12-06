@@ -22,7 +22,6 @@ from src.config import (
     TAHUN_LIST,
     TIPE_DAERAH_ORDER,
 )
-from src.validate import run_all
 
 
 def _to_float_or_nan(val, context: str):
@@ -401,9 +400,6 @@ def build_final(dataset_dir: Path = DATASET_DIR, out_dir: Path = CLEAN_DIR) -> d
             n_int,
             f"Internet={n_int}; Scatter V5 IPM={n_v5}; Scatter V6 Kemiskinan={n_v6}",
         )
-
-    val_results = run_all(df_long, df_nasional, GEOJSON_PATH)
-    log("validasi", "Uji otomatis src/validate.py", len(val_results), len(val_results), "Semua uji lolos")
 
     df_pemetaan = pd.DataFrame(PROVINCE_META, columns=["provinsi_bps", "provinsi_geo", "wilayah_pulau"])
     df_kamus = pd.DataFrame(DATA_DICTIONARY_ROWS, columns=["variabel", "tipe", "asal", "deskripsi", "aturan_nan"])

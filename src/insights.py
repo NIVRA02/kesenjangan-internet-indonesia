@@ -11,7 +11,9 @@ from src.analysis import (
     titik_scatter_ipm,
     titik_scatter_miskin,
 )
-from src.config import CLEAN_DIR, DOCS_DIR, TANGGAL_AKSES, WILAYAH_ORDER
+from src.config import CLEAN_DIR, ROOT_DIR, TANGGAL_AKSES, WILAYAH_ORDER
+
+INSIGHTS_PATH = ROOT_DIR / "docs" / "insights_draft.md"
 
 
 def _fmt_p(p: float) -> str:
@@ -27,7 +29,7 @@ def _arah_kekuatan(r_awal: float, r_akhir: float) -> str:
     return f"relatif stabil (nilai |r| bergerak dari {abs(r_awal):.3f} menjadi {abs(r_akhir):.3f})"
 
 
-def generate_insights(clean_dir: Path = CLEAN_DIR, out_path: Path = DOCS_DIR / "insights_draft.md") -> str:
+def generate_insights(clean_dir: Path = CLEAN_DIR, out_path: Path = INSIGHTS_PATH) -> str:
     df = pd.read_csv(clean_dir / "dataset_final_long.csv")
     nas = pd.read_csv(clean_dir / "dataset_nasional.csv")
 
@@ -164,7 +166,7 @@ def generate_insights(clean_dir: Path = CLEAN_DIR, out_path: Path = DOCS_DIR / "
 
 def main():
     generate_insights()
-    print(f"Draf insight ditulis ke {DOCS_DIR / 'insights_draft.md'}")
+    print(f"Draf insight ditulis ke {INSIGHTS_PATH}")
 
 
 if __name__ == "__main__":

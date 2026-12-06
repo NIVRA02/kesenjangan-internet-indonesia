@@ -3,7 +3,6 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATASET_DIR = ROOT_DIR / "dataset"
 CLEAN_DIR = ROOT_DIR / "data_clean"
-DOCS_DIR = ROOT_DIR / "docs"
 GEOJSON_PATH = DATASET_DIR / "indonesia-38-provinces.geojson"
 
 TAHUN_LIST = [2019, 2020, 2021, 2022, 2023, 2024]
