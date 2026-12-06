@@ -898,22 +898,22 @@ def chart_v3_choropleth(
         t,
         title=f"Sebaran Akses Internet 38 Provinsi ({tahun})",
         subtitle=f"{tipe} · skala monokrom hangat 0-100%; abu = kosong / terfilter",
-        height=510,
+        height=470,
         footer=footer,
         legend_pos="none",
-        top_margin=108,
-        bottom_margin=104,
+        top_margin=96,
+        bottom_margin=96,
         left_margin=4,
         right_margin=4,
         show_footer=show_footer,
-        paper_bg=t["bg"],
+        paper_bg=t["surface"],
     )
     fig.update_geos(
         projection_type="mercator",
-        lonaxis=dict(range=[94.0, 142.0]),
+        lonaxis=dict(range=[94.0, 142.6]),
         lataxis=dict(range=[-11.8, 6.8]),
         visible=False,
-        bgcolor=t["bg"],
+        bgcolor=t["surface"],
     )
     return fig
 

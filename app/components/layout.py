@@ -15,6 +15,7 @@ from src.config import (
     NASIONAL_COLUMNS,
     SUMBER_DATA,
     TANGGAL_AKSES,
+    WILAYAH_ORDER,
 )
 
 ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
@@ -125,8 +126,7 @@ def render_page_header(kicker: str, title: str, subtitle: str):
     s_esc = html.escape(subtitle)
     st.markdown(
         f'<header class="editorial-page-header">'
-        f'<div class="ed-kicker-row"><span class="ed-bracket">( {k_esc} )</span>'
-        f'<span class="ed-slash" aria-hidden="true">\\\\</span></div>'
+        f'<div class="ed-kicker-row"><span class="ed-bracket">( {k_esc} )</span></div>'
         f'<h1 class="ed-page-title">{t_esc}</h1>'
         f'<p class="ed-page-subtitle">{s_esc}</p>'
         f"</header>",
@@ -142,7 +142,6 @@ def render_section_heading(num_str: str, title: str, anchor_id: str | None = Non
         f'<div class="ed-section-head"{id_attr}>'
         f'<span class="ed-section-num">{{ {n_esc} }}</span>'
         f'<h2 class="ed-section-title">{t_esc}</h2>'
-        f'<span class="ed-section-slash" aria-hidden="true">\\\\</span>'
         f"</div>",
         unsafe_allow_html=True,
     )
@@ -167,6 +166,52 @@ def render_context_notices(tahun: int, tipe: str, has_kepriau: bool = False):
         st.markdown(f'<div class="context-banner"><span class="context-tag">( CATATAN DATA )</span> {joined}</div>', unsafe_allow_html=True)
 
 
+def render_active_filter_bar(flt: dict):
+    tahun = int(flt.get("tahun", 2024))
+    tipe = str(flt.get("tipe_daerah", "Perkotaan+Perdesaan"))
+    wilayah = flt.get("wilayah_pulau", [])
+    sorotan = str(flt.get("provinsi_sorotan", "Tidak ada"))
+
+    wil_txt = "SEMUA PULAU (6/6)" if len(wilayah) == 6 else f"{len(wilayah)}/6 WILAYAH"
+    chips = [
+        f'<span class="ed-filter-chip">TAHUN: {tahun}</span>',
+        f'<span class="ed-filter-chip">TIPE: {html.escape(tipe.upper())}</span>',
+        f'<span class="ed-filter-chip">CAKUPAN: {html.escape(wil_txt)}</span>',
+    ]
+    if sorotan and sorotan != "Tidak ada":
+        chips.append(f'<span class="ed-filter-chip ed-filter-chip--accent">SOROTAN: {html.escape(sorotan)}</span>')
+
+    st.markdown(
+        f'<div class="ed-filter-bar" role="status" aria-label="Ringkasan filter aktif">'
+        f'<span class="ed-filter-label">( FILTER AKTIF )</span>{"".join(chips)}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def render_insight_strip(title: str, items: list[dict]):
+    if not items:
+        return
+    cards = []
+    for item in items:
+        tag = html.escape(str(item["tag"]).upper())
+        val = html.escape(str(item["headline"]))
+        detail = html.escape(str(item["detail"]))
+        cards.append(
+            f'<div class="ed-insight-item">'
+            f'<div class="ed-insight-tag">{tag}</div>'
+            f'<div class="ed-insight-val">{val}</div>'
+            f'<div class="ed-insight-detail">{detail}</div>'
+            f"</div>"
+        )
+    st.markdown(
+        f'<section class="ed-insight-box" aria-label="{html.escape(title)}">'
+        f'<div class="ed-insight-head">( {html.escape(title.upper())} )</div>'
+        f'<div class="ed-insight-grid">{"".join(cards)}</div>'
+        f"</section>",
+        unsafe_allow_html=True,
+    )
+
+
 def render_kpi_strip(items: list[dict]):
     cards = []
     for idx, item in enumerate(items):
@@ -176,15 +221,98 @@ def render_kpi_strip(items: list[dict]):
         )
         lbl = html.escape(str(item["label"]).upper())
         val = html.escape(str(item["value"]))
+        if val.endswith(" poin"):
+            val = f'{val[:-5]}<span class="ed-kpi-unit">poin</span>'
         sub = html.escape(str(item.get("sub", "")))
+        pct = item.get("pct")
+        bar_html = ""
+        if pct is not None and pd.notna(pct):
+            clamped = max(0.0, min(100.0, float(pct)))
+            fill_cls = "ed-kpi-bar-fill ed-kpi-bar-fill--accent" if is_accent else "ed-kpi-bar-fill"
+            bar_html = f'<div class="ed-kpi-bar-track" aria-hidden="true"><div class="{fill_cls}" style="width: {clamped:.1f}%;"></div></div>'
         cards.append(
             f'<div class="{cls}">'
             f'<div class="ed-kpi-label">( {lbl} )</div>'
             f'<div class="ed-kpi-value">{val}</div>'
             f'<div class="ed-kpi-sub">{sub}</div>'
+            f"{bar_html}"
             f"</div>"
         )
     st.markdown(f'<section class="ed-kpi-strip">{"".join(cards)}</section>', unsafe_allow_html=True)
+
+
+def render_regional_pulse(df_reg: pd.DataFrame, tahun: int, tipe: str, nas_val: float):
+    sub = df_reg[(df_reg["tahun"] == tahun) & (df_reg["tipe_daerah"] == tipe) & df_reg["persen_internet"].notna()]
+    cards = []
+    for reg in WILAYAH_ORDER:
+        reg_df = sub[sub["wilayah_pulau"] == reg]
+        if reg_df.empty:
+            val_txt = "N/A"
+            sub_txt = "Tidak terpilih"
+            pct = 0.0
+            is_low = False
+        else:
+            mean_val = float(reg_df["persen_internet"].mean())
+            n_prov = len(reg_df)
+            val_txt = f"{mean_val:.1f}%"
+            sub_txt = f"{n_prov} prov"
+            pct = max(0.0, min(100.0, mean_val))
+            is_low = pd.notna(nas_val) and mean_val < nas_val
+        card_cls = "ed-region-card ed-region-card--low" if is_low else "ed-region-card"
+        fill_cls = "ed-kpi-bar-fill ed-kpi-bar-fill--accent" if is_low else "ed-kpi-bar-fill"
+        cards.append(
+            f'<div class="{card_cls}">'
+            f'<div class="ed-region-name">{html.escape(reg)}</div>'
+            f'<div class="ed-region-val">{val_txt}</div>'
+            f'<div class="ed-region-sub">{sub_txt}</div>'
+            f'<div class="ed-kpi-bar-track" aria-hidden="true"><div class="{fill_cls}" style="width: {pct:.1f}%;"></div></div>'
+            f"</div>"
+        )
+    st.markdown(
+        f'<div class="ed-mini-head">Rata-rata akses internet per wilayah pulau, {tahun} ({html.escape(tipe)}). '
+        f'Garis terakota menandai wilayah di bawah rata-rata nasional.</div>'
+        f'<section class="ed-region-grid" aria-label="Rata-rata akses internet per wilayah pulau">{"".join(cards)}</section>',
+        unsafe_allow_html=True,
+    )
+
+
+def render_top_bottom_board(rank_df: pd.DataFrame, nas_val: float):
+    if rank_df.empty:
+        return
+    top_rows = rank_df.head(5)
+    bot_rows = rank_df.tail(5).iloc[::-1]
+
+    def _rows_html(df_slice: pd.DataFrame, is_accent: bool) -> str:
+        out = []
+        fill_cls = "ed-board-bar-fill ed-board-bar-fill--accent" if is_accent else "ed-board-bar-fill"
+        for _, r in df_slice.iterrows():
+            rk = int(r["peringkat"])
+            prov = html.escape(str(r["provinsi"]))
+            val = float(r["persen_internet"])
+            pct = max(0.0, min(100.0, val))
+            out.append(
+                f'<div class="ed-board-row">'
+                f'<div class="ed-board-meta"><span class="ed-board-rank">#{rk}</span>'
+                f'<span class="ed-board-prov">{prov}</span>'
+                f'<span class="ed-board-val">{val:.2f}%</span></div>'
+                f'<div class="ed-board-bar-track" aria-hidden="true"><div class="{fill_cls}" style="width: {pct:.1f}%;"></div></div>'
+                f"</div>"
+            )
+        return "".join(out)
+
+    st.markdown(
+        f'<section class="ed-board-grid" aria-label="Peringkat 5 provinsi tertinggi dan terendah">'
+        f'<div class="ed-board-card">'
+        f'<div class="ed-board-head">TOP 5 PROVINSI TERTINGGI</div>'
+        f'{_rows_html(top_rows, is_accent=False)}'
+        f"</div>"
+        f'<div class="ed-board-card ed-board-card--accent">'
+        f'<div class="ed-board-head">5 PROVINSI TERENDAH (PRIORITAS)</div>'
+        f'{_rows_html(bot_rows, is_accent=True)}'
+        f"</div>"
+        f"</section>",
+        unsafe_allow_html=True,
+    )
 
 
 def render_empty_state(reason: str, action: str):
@@ -192,7 +320,7 @@ def render_empty_state(reason: str, action: str):
 
 
 def render_footer_expanders():
-    render_section_heading("04", "DATA, METODOLOGI, DAN TENTANG", anchor_id="bagian-sumber")
+    render_section_heading("REF", "DATA, METODOLOGI, DAN TENTANG", anchor_id="bagian-sumber")
     col1, col2 = st.columns(2, gap="large")
     with col1:
         with st.expander("SUMBER DATA DAN ATRIBUSI", expanded=False):
@@ -206,7 +334,6 @@ def render_footer_expanders():
                 "Data diolah kelompok. Tidak menyiratkan dukungan resmi dari BPS."
             )
     with col2:
-        st.markdown('<div id="bagian-metodologi"></div>', unsafe_allow_html=True)
         with st.expander("CATATAN METODOLOGI DAN KETERBATASAN DATA", expanded=False):
             st.markdown(
                 "- **Pemekaran 4 DOB Papua:** Data Internet dan Kemiskinan terpisah baru tersedia pada 2024, "

@@ -8,25 +8,26 @@ import streamlit as st
 @st.cache_data(show_spinner=False)
 def _build_indonesia_map_svg(geojson_dump: str, tema: str) -> str:
     geojson = json.loads(geojson_dump)
-    # Proyeksi Equirectangular terpusat ke bagian bawah panel kiri sehingga peta terasa dramatis dan memotong tepi frame.
-    lon_min, lon_max = 94.0, 141.5
-    lat_min, lat_max = -11.5, 6.8
-    svg_w, svg_h = 560.0, 700.0
-    map_top = 300.0
-    map_h = 330.0
+    lon_min, lon_max = 94.5, 141.2
+    lat_min, lat_max = -11.2, 6.2
+    svg_w, svg_h = 560.0, 210.0
+    pad_x, pad_y = 14.0, 12.0
 
     def _proj(lon: float, lat: float) -> tuple[float, float]:
-        x = ((lon - lon_min) / (lon_max - lon_min)) * (svg_w + 35.0) - 18.0
-        y = map_top + (1.0 - (lat - lat_min) / (lat_max - lat_min)) * map_h
+        x = pad_x + ((lon - lon_min) / (lon_max - lon_min)) * (svg_w - 2 * pad_x)
+        y = pad_y + (1.0 - (lat - lat_min) / (lat_max - lat_min)) * (svg_h - 2 * pad_y)
         return x, y
 
-    shades_light = ["#3A3A36", "#4D4D48", "#2B2B28", "#5E5E58", "#44443F"]
-    shades_dark = ["#7C7D74", "#919288", "#686960", "#A5A69C", "#85867C"]
+    shades_light = ["#4A4943", "#5B5952", "#3D3C37", "#6E6C64"]
+    shades_dark = ["#52514A", "#66645C", "#42413B", "#78766D"]
     shades = shades_light if tema == "Terang" else shades_dark
-    stroke_clr = "#B5B6AC" if tema == "Terang" else "#1E1E1C"
+    accent_fill = "#C4561A" if tema == "Terang" else "#E87A3E"
+    stroke_clr = "#161614" if tema == "Terang" else "#0B0C0A"
 
     paths = []
     for idx, feat in enumerate(geojson.get("features", [])):
+        props = feat.get("properties", {}) or {}
+        name = str(props.get("PROVINSI", props.get("name", ""))).upper()
         geom = feat.get("geometry", {})
         gtype = geom.get("type")
         polys = geom.get("coordinates", []) if gtype == "MultiPolygon" else [geom.get("coordinates", [])]
@@ -41,25 +42,18 @@ def _build_indonesia_map_svg(geojson_dump: str, tema: str) -> str:
                 segs = [f"M{pts[0][0]:.1f},{pts[0][1]:.1f}"] + [f"L{x:.1f},{y:.1f}" for x, y in pts[1:]] + ["Z"]
                 d_parts.append("".join(segs))
         if d_parts:
-            fill = shades[idx % len(shades)]
-            paths.append(f'<path d="{" ".join(d_parts)}" fill="{fill}" stroke="{stroke_clr}" stroke-width="0.9"/>')
-
-    top_c = "#84857D" if tema == "Terang" else "#141412"
-    mid_c = "#A4A59B" if tema == "Terang" else "#20201D"
-    bot_c = "#BEBFB5" if tema == "Terang" else "#282824"
+            is_east = "PAPUA" in name or "MALUKU" in name
+            fill = accent_fill if is_east else shades[idx % len(shades)]
+            opacity = "0.92" if is_east else "0.88"
+            paths.append(
+                f'<path d="{" ".join(d_parts)}" fill="{fill}" fill-opacity="{opacity}" '
+                f'stroke="{stroke_clr}" stroke-width="0.65"/>'
+            )
 
     return (
         f'<svg class="ed-hero-map-svg" viewBox="0 0 {int(svg_w)} {int(svg_h)}" '
-        f'preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
-        f"<defs>"
-        f'<linearGradient id="edMapBg_{tema}" x1="0" y1="0" x2="0" y2="1">'
-        f'<stop offset="0%" stop-color="{top_c}"/>'
-        f'<stop offset="48%" stop-color="{mid_c}"/>'
-        f'<stop offset="100%" stop-color="{bot_c}"/>'
-        f"</linearGradient>"
-        f"</defs>"
-        f'<rect width="{int(svg_w)}" height="{int(svg_h)}" fill="url(#edMapBg_{tema})"/>'
-        f'<g opacity="0.92">{"".join(paths)}</g>'
+        f'preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
+        f'<g>{"".join(paths)}</g>'
         f"</svg>"
     )
 
@@ -67,126 +61,134 @@ def _build_indonesia_map_svg(geojson_dump: str, tema: str) -> str:
 @st.cache_data(show_spinner=False)
 def _build_mini_trend_svg(nas_records: list[dict], tema: str) -> str:
     df = pd.DataFrame(nas_records)
-    bg = "#2A2A27" if tema == "Terang" else "#161614"
-    fg = "#DEDFD3"
-    muted = "#9B9C92"
-    accent = "#C4561A" if tema == "Terang" else "#EA7A3C"
-    grid_c = "rgba(222,223,211,0.18)"
+    fg = "#F6F5F0"
+    muted = "#9D9B90"
+    accent = "#E87A3E" if tema == "Gelap" else "#C4561A"
+    grid_c = "rgba(246, 245, 240, 0.14)"
 
-    w, h = 236, 128
-    pad_l, pad_r, pad_t, pad_b = 20, 14, 24, 20
+    w, h = 400, 210
+    pad_l, pad_r, pad_t, pad_b = 34, 50, 30, 26
+    y_min, y_max = 30.0, 90.0
 
     def _xy(yr: int, val: float) -> tuple[float, float]:
         x = pad_l + ((yr - 2019) / 5.0) * (w - pad_l - pad_r)
-        y = pad_t + (1.0 - (val / 100.0)) * (h - pad_t - pad_b)
+        y = pad_t + (1.0 - (val - y_min) / (y_max - y_min)) * (h - pad_t - pad_b)
         return x, y
 
     grid_lines = []
-    for yv in (25, 50, 75):
+    for yv in (40, 60, 80):
         _, gy = _xy(2019, float(yv))
-        grid_lines.append(f'<line x1="{pad_l}" y1="{gy:.1f}" x2="{w - pad_r}" y2="{gy:.1f}" stroke="{grid_c}" stroke-dasharray="3 3"/>')
+        grid_lines.append(
+            f'<line x1="{pad_l}" y1="{gy:.1f}" x2="{w - pad_r}" y2="{gy:.1f}" '
+            f'stroke="{grid_c}" stroke-dasharray="3 3"/>'
+        )
+        grid_lines.append(
+            f'<text x="{pad_l - 6}" y="{gy + 4:.1f}" fill="{muted}" font-size="11" text-anchor="end">{yv}%</text>'
+        )
 
     series_cfg = [
-        ("Perkotaan", fg, "2.2", ""),
-        ("Perkotaan+Perdesaan", muted, "1.6", "4 3"),
-        ("Perdesaan", accent, "2.2", ""),
+        ("Perkotaan", fg, "2.6", "", True),
+        ("Perkotaan+Perdesaan", muted, "1.8", "4 3", False),
+        ("Perdesaan", accent, "2.6", "", True),
     ]
     lines_svg = []
-    for tipe, clr, sw, dash in series_cfg:
+    for tipe, clr, sw, dash, labelled in series_cfg:
         sub = df[df["tipe_daerah"] == tipe].sort_values("tahun")
         pts = [_xy(int(r["tahun"]), float(r["persen_internet"])) for _, r in sub.iterrows()]
         if pts:
             d = " ".join(f"{'M' if i == 0 else 'L'}{px:.1f},{py:.1f}" for i, (px, py) in enumerate(pts))
             dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
-            lines_svg.append(f'<path d="{d}" fill="none" stroke="{clr}" stroke-width="{sw}"{dash_attr}/>')
+            lines_svg.append(
+                f'<path class="ed-trend-line" pathLength="100" d="{d}" fill="none" '
+                f'stroke="{clr}" stroke-width="{sw}"{dash_attr}/>'
+            )
             lx, ly = pts[-1]
-            lines_svg.append(f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="3" fill="{clr}"/>')
+            lines_svg.append(f'<circle class="ed-trend-dot" cx="{lx:.1f}" cy="{ly:.1f}" r="4" fill="{clr}"/>')
+            if labelled:
+                v_first = float(sub.iloc[0]["persen_internet"])
+                v_last = float(sub.iloc[-1]["persen_internet"])
+                lines_svg.append(
+                    f'<text x="{lx + 9:.1f}" y="{ly + 4:.1f}" fill="{clr}" font-size="12" font-weight="700">{v_last:.0f}%</text>'
+                )
+                fx, fy = pts[0]
+                lines_svg.append(
+                    f'<text x="{fx:.1f}" y="{fy + (16 if clr == accent else -9):.1f}" fill="{clr}" font-size="11" font-weight="600">{v_first:.0f}%</text>'
+                )
 
     return (
         f'<svg class="ed-inset-svg" viewBox="0 0 {w} {h}" role="img" '
-        f'aria-label="Grafik mini tren akses internet nasional 2019 sampai 2024">'
-        f'<rect width="{w}" height="{h}" fill="{bg}"/>'
+        f'aria-label="Grafik tren akses internet nasional 2019 sampai 2024, sumbu Y 30 sampai 90 persen">'
         f'{"".join(grid_lines)}'
         f'{"".join(lines_svg)}'
-        f'<text x="{pad_l}" y="14" fill="{fg}" font-size="8.5" font-weight="600" letter-spacing="0.08em">TREN NASIONAL 2019-2024</text>'
-        f'<text x="{pad_l}" y="{h - 6}" fill="{muted}" font-size="8">2019</text>'
-        f'<text x="{w - pad_r}" y="{h - 6}" fill="{muted}" font-size="8" text-anchor="end">2024</text>'
+        f'<text x="{pad_l}" y="16" fill="{fg}" font-size="12" font-weight="700" letter-spacing="0.04em">AKSES INTERNET NASIONAL, 2019-2024</text>'
+        f'<text x="{pad_l}" y="{h - 6}" fill="{muted}" font-size="11">2019</text>'
+        f'<text x="{w - pad_r}" y="{h - 6}" fill="{muted}" font-size="11" text-anchor="end">2024</text>'
         f"</svg>"
-    )
-
-
-def _star_o_svg() -> str:
-    return (
-        '<svg class="ed-star-o" viewBox="0 0 100 100" aria-hidden="true">'
-        '<circle cx="50" cy="50" r="46" fill="currentColor"/>'
-        '<path d="M50 14 Q52 46 86 50 Q52 54 50 86 Q48 54 14 50 Q48 46 50 14 Z" fill="var(--bone)"/>'
-        "</svg>"
-    )
-
-
-def _mouse_scroll_svg() -> str:
-    return (
-        '<svg class="ed-scroll-ico" viewBox="0 0 24 24" aria-hidden="true">'
-        '<rect x="7" y="3" width="10" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/>'
-        '<line x1="12" y1="7" x2="12" y2="11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
-        "</svg>"
     )
 
 
 def render_editorial_hero(df_nasional: pd.DataFrame, geojson: dict, tema: str, lang: str = "ID"):
     pages_map = st.session_state.get("_pages_map", {})
-    map_svg = _build_indonesia_map_svg(json.dumps(geojson), tema)
     mini_svg = _build_mini_trend_svg(df_nasional.to_dict("records"), tema)
-    star_o = _star_o_svg()
-    scroll_ico = _mouse_scroll_svg()
 
     if lang == "EN":
-        line1_pre, line1_post = "DIGITAL ", "NLINE"
-        line2 = "UNEVEN ACCESS"
-        cta_txt = "OPEN ANALYSIS"
-        dock_txt = "EXPLORE THE DATA"
-        stmt_html = (
-            '<span class="ed-word">WE DO NOT JUST DISPLAY NUMBERS.</span> '
-            '<span class="ed-word ed-gap">WE READ</span> '
-            '<span class="ed-word">PROVINCIAL GAPS,</span> '
-            '<span class="ed-word ed-gap">URBAN AND RURAL,</span> '
-            '<span class="ed-word">AND THEIR LINKS TO</span> '
-            '<span class="ed-word ed-gap">HDI AND POVERTY.</span>'
+        kicker = "DATA VISUALIZATION · BPS SUSENAS 2019-2024"
+        headline = "Indonesia's Digital Divide"
+        body = (
+            "Interactive analysis of internet access across 38 provinces, urban vs rural gaps, "
+            "and links to HDI and poverty."
         )
-        cap_txt = (
-            "INTERACTIVE DASHBOARD BUILT FROM BPS SUSENAS DATA COMPARING INTERNET ACCESS ACROSS "
-            "38 PROVINCES, URBAN AND RURAL AREAS, FROM 2019 TO 2024 TO GUIDE TELECOM INFRASTRUCTURE PRIORITIES."
+        m1_val, m1_lbl = "38", "Provinces"
+        m2_val, m2_lbl = "2019-2024", "Annual Series"
+        m3_val, m3_lbl = "Urban vs Rural", "Disparity Gap"
+        cta_txt = "OPEN RANKING & CORRELATION ANALYSIS"
+        legend_html = (
+            '<span><i class="ed-leg-dot ed-leg-dot--urban"></i>Urban</span>'
+            '<span><i class="ed-leg-dot ed-leg-dot--nat"></i>National</span>'
+            '<span><i class="ed-leg-dot ed-leg-dot--rural"></i>Rural</span>'
         )
     else:
-        line1_pre, line1_post = "AKSES ", "NLINE"
-        line2 = "TIDAK MERATA"
-        cta_txt = "LIHAT ANALISIS"
-        dock_txt = "JELAJAHI DATA"
-        stmt_html = (
-            '<span class="ed-word">KAMI TIDAK HANYA MENYAJIKAN ANGKA.</span> '
-            '<span class="ed-word ed-gap">KAMI MEMBACA</span> '
-            '<span class="ed-word">KESENJANGAN ANTAR PROVINSI,</span> '
-            '<span class="ed-word ed-gap">KOTA DAN DESA,</span> '
-            '<span class="ed-word">SERTA HUBUNGANNYA DENGAN</span> '
-            '<span class="ed-word ed-gap">IPM DAN KEMISKINAN.</span>'
+        kicker = "VISUALISASI DATA · BPS SUSENAS 2019-2024"
+        headline = "Kesenjangan Akses Internet Indonesia"
+        body = (
+            "Analisis interaktif disparitas akses internet di 38 provinsi, jarak kota terhadap desa, "
+            "serta hubungannya dengan IPM dan kemiskinan."
         )
-        cap_txt = (
-            "DASHBOARD INTERAKTIF BERBASIS DATA BPS (SUSENAS) YANG MEMBANDINGKAN AKSES INTERNET 38 PROVINSI, "
-            "PERKOTAAN DAN PERDESAAN, PADA 2019 SAMPAI 2024 UNTUK MENDUKUNG PRIORITAS PEMERATAAN TELEKOMUNIKASI."
+        m1_val, m1_lbl = "38", "Provinsi"
+        m2_val, m2_lbl = "2019-2024", "Seri Tahunan"
+        m3_val, m3_lbl = "Kota vs Desa", "Jarak Akses"
+        cta_txt = "BUKA ANALISIS PERINGKAT & KORELASI"
+        legend_html = (
+            '<span><i class="ed-leg-dot ed-leg-dot--urban"></i>Perkotaan</span>'
+            '<span><i class="ed-leg-dot ed-leg-dot--nat"></i>Nasional</span>'
+            '<span><i class="ed-leg-dot ed-leg-dot--rural"></i>Perdesaan</span>'
         )
 
     with st.container(key="hero_canvas_wrap"):
-        hero_html = "".join([
-            '<section class="ed-hero" aria-label="Tajuk utama dashboard">',
-            f'<div class="ed-hero-left">{map_svg}<div class="ed-hero-braces" aria-hidden="true">{{ &nbsp; }}</div><span class="ed-slash-mark ed-slash-left" aria-hidden="true">\\\\</span></div>',
-            f'<div class="ed-hero-right"><div class="ed-hero-year">( 2019-2024 )</div><div class="ed-hero-inset" title="Tren akses internet nasional 2019-2024">{mini_svg}</div><p class="ed-hero-statement">{stmt_html}</p><p class="ed-hero-microcap">{html.escape(cap_txt)}</p><span class="ed-slash-mark ed-slash-r1" aria-hidden="true">\\\\</span></div>',
-            f'<div class="ed-hero-headline-layer" aria-label="{html.escape(line1_pre)}O{html.escape(line1_post)} {html.escape(line2)}"><div class="ed-hl-line ed-hl-1"><span>{html.escape(line1_pre)}</span><span class="ed-hl-group"><span class="ed-hl-o">{star_o}</span>{html.escape(line1_post)}</span></div><div class="ed-hl-line ed-hl-2">{html.escape(line2)}</div></div>',
-            f'<a href="#bagian-ringkasan" target="_self" class="ed-hero-bottom-tab">{scroll_ico}<span>{html.escape(dock_txt)}</span></a>',
-            "</section>",
-        ])
+        hero_html = (
+            f'<section class="ed-hero-card" aria-label="Tajuk utama dashboard">'
+            f'<div class="ed-hero-copy">'
+            f'<div class="ed-hero-kicker">{html.escape(kicker)}</div>'
+            f'<h1 class="ed-hero-title">{html.escape(headline)}</h1>'
+            f'<p class="ed-hero-body">{html.escape(body)}</p>'
+            f'<div class="ed-hero-meta">'
+            f'<div class="ed-hero-meta-item"><span class="ed-hero-meta-val">{m1_val}</span><span class="ed-hero-meta-lbl">{m1_lbl}</span></div>'
+            f'<div class="ed-hero-meta-item"><span class="ed-hero-meta-val">{m2_val}</span><span class="ed-hero-meta-lbl">{m2_lbl}</span></div>'
+            f'<div class="ed-hero-meta-item"><span class="ed-hero-meta-val">{m3_val}</span><span class="ed-hero-meta-lbl">{m3_lbl}</span></div>'
+            f'</div>'
+            f'</div>'
+            f'<div class="ed-hero-visual">'
+            f'<div class="ed-hero-trend-wrap ed-hero-trend-wrap--solo">{mini_svg}<div class="ed-hero-legend">{legend_html}</div></div>'
+            f'</div>'
+            f'</section>'
+        )
         st.markdown(hero_html, unsafe_allow_html=True)
 
         with st.container(key="hero_cta_slot"):
-            if st.button(cta_txt, key="hero_cta_analysis", help="Buka halaman analisis peringkat, kesenjangan kota-desa, dan korelasi."):
+            if st.button(
+                cta_txt,
+                key="hero_cta_analysis",
+                help="Buka halaman analisis peringkat, kesenjangan kota-desa, dan korelasi.",
+            ):
                 if "analysis" in pages_map:
                     st.switch_page(pages_map["analysis"])

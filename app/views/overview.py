@@ -8,8 +8,11 @@ from app.components.layout import (
     render_context_notices,
     render_empty_state,
     render_footer_expanders,
+    render_insight_strip,
     render_kpi_strip,
+    render_regional_pulse,
     render_section_heading,
+    render_top_bottom_board,
 )
 from app.components.nav import render_editorial_nav
 from src.analysis import gap_nasional, ranking
@@ -73,6 +76,7 @@ def render():
             "label": f"Akses internet nasional ({tahun})",
             "value": f"{nas_val:.2f}%",
             "sub": delta_txt,
+            "pct": nas_val,
         },
         {
             "label": f"Gap kota-desa nasional ({tahun})",
@@ -83,20 +87,24 @@ def render():
             "label": "Provinsi tertinggi",
             "value": f"{top_row['persen_internet']:.2f}%",
             "sub": str(top_row["provinsi"]),
+            "pct": float(top_row["persen_internet"]),
         },
         {
             "label": "Provinsi terendah",
             "value": f"{bot_row['persen_internet']:.2f}%",
             "sub": f"{bot_row['provinsi']} (rentang {spread:.2f} poin)",
             "accent": True,
+            "pct": float(bot_row["persen_internet"]),
         },
         {
             "label": "Di bawah rata-rata nasional",
             "value": f"{n_bawah} / {n_total}",
             "sub": f"{(n_bawah / n_total * 100):.1f}% dari provinsi bernilai",
+            "pct": (n_bawah / n_total * 100),
         },
     ]
     render_kpi_strip(kpi_items)
+    render_regional_pulse(df_reg, tahun, tipe, nas_val)
 
     render_section_heading("02", "TREN NASIONAL DAN KOMPOSISI", anchor_id="bagian-tren")
     col_left, col_right = st.columns([3, 2], gap="large")
@@ -114,6 +122,37 @@ def render():
     st.caption(
         f"Ringkasan kesenjangan kota-desa nasional (INDONESIA): {gap_2019:.2f} poin pada 2019, "
         f"{gap_2024:.2f} poin pada 2024. Pada tahun terpilih ({tahun}), selisih Perkotaan dan Perdesaan sebesar {gap_now:.2f} poin."
+    )
+
+    render_top_bottom_board(rank_df, nas_val)
+
+    nas_2019_row = df_nasional[(df_nasional["tahun"] == 2019) & (df_nasional["tipe_daerah"] == tipe)]
+    nas_2024_row = df_nasional[(df_nasional["tahun"] == 2024) & (df_nasional["tipe_daerah"] == tipe)]
+    if not nas_2019_row.empty and not nas_2024_row.empty:
+        naik_total = float(nas_2024_row["persen_internet"].iloc[0]) - float(nas_2019_row["persen_internet"].iloc[0])
+        growth_headline = f"+{naik_total:.2f} poin persentase (2019-2024)"
+    else:
+        growth_headline = f"{nas_val:.2f}% pada {tahun}"
+
+    render_insight_strip(
+        f"TEMUAN UTAMA · {tahun}",
+        [
+            {
+                "tag": "PERTUMBUHAN NASIONAL",
+                "headline": growth_headline,
+                "detail": f"Capaian {tipe} nasional pada {tahun} berada di angka {nas_val:.2f}%.",
+            },
+            {
+                "tag": "DISPARITAS KOTA-DESA",
+                "headline": f"Menyempit {gap_2019 - gap_2024:.2f} poin",
+                "detail": f"Jarak Perkotaan dan Perdesaan turun dari {gap_2019:.2f} poin (2019) menjadi {gap_2024:.2f} poin (2024).",
+            },
+            {
+                "tag": "RENTANG ANTAR PROVINSI",
+                "headline": f"{spread:.2f} poin ({top_row['provinsi']} vs {bot_row['provinsi']})",
+                "detail": f"Sebanyak {n_bawah} dari {n_total} provinsi pada filter aktif masih di bawah rata-rata nasional.",
+            },
+        ],
     )
 
     render_footer_expanders()
